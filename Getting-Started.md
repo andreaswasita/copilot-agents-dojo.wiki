@@ -1,0 +1,164 @@
+# Getting Started
+
+Get the dojo running in your repository in 5 minutes.
+
+---
+
+## Prerequisites
+
+- A GitHub repository (any language, any framework)
+- GitHub Copilot enabled (agent mode recommended)
+- Bash shell for helper scripts (Git Bash on Windows works)
+
+## Installation
+
+### Option 1: Full Dojo (Recommended)
+
+Copy the entire framework into your repo:
+
+```bash
+# Clone the dojo
+git clone https://github.com/andreaswasita/copilot-agents-dojo.git
+
+# Copy into your project
+cp -r copilot-agents-dojo/skills/ your-repo/skills/
+cp copilot-agents-dojo/skills.md your-repo/skills.md
+cp copilot-agents-dojo/spec/ your-repo/spec/
+cp copilot-agents-dojo/template/ your-repo/template/
+cp copilot-agents-dojo/scripts/ your-repo/scripts/
+cp -r copilot-agents-dojo/.github/ your-repo/.github/
+
+# Initialize task tracking
+cd your-repo
+bash scripts/init.sh
+```
+
+### Option 2: Cherry-Pick Skills
+
+If you only want specific skills:
+
+```bash
+# Copy just the skills index
+cp copilot-agents-dojo/skills.md your-repo/skills.md
+
+# Copy individual skills you need
+mkdir -p your-repo/skills
+cp -r copilot-agents-dojo/skills/plan-before-code your-repo/skills/
+cp -r copilot-agents-dojo/skills/verify-before-done your-repo/skills/
+# ... add more as needed
+
+# Update skills.md to only reference the skills you copied
+```
+
+### Option 3: Fork and Customize
+
+```bash
+# Fork on GitHub, then clone your fork
+git clone https://github.com/YOUR-USERNAME/copilot-agents-dojo.git
+
+# Customize for your team's stack and workflows
+# Delete code standards you don't use from .github/copilot-instructions.md
+# Add team-specific skills
+```
+
+## Post-Installation
+
+### 1. Customize Code Standards
+
+Edit `.github/copilot-instructions.md` for your stack:
+
+- **TypeScript project?** Keep the TypeScript section, delete Python/Java/Go/.NET
+- **Python project?** Keep Python, delete the rest
+- **Multi-language monorepo?** Keep all relevant sections
+
+See [Multi-Stack Examples](Multi-Stack-Examples) for detailed per-language guidance.
+
+### 2. Initialize Task Tracking
+
+```bash
+bash scripts/init.sh
+```
+
+This creates:
+- `tasks/todo.md` — Your battle plan for every task
+- `tasks/lessons.md` — The agent's memory / defeat log
+
+### 3. Run Your First Session
+
+Open your repo in VS Code with Copilot agent mode. The agent will:
+
+1. Auto-discover `skills.md` at the repo root
+2. Load `.github/copilot-instructions.md` for house rules
+3. Follow the Six Disciplines when working on tasks
+
+### 4. Verify Setup
+
+```bash
+bash scripts/verify.sh
+```
+
+This confirms task files and scripts are in place.
+
+## How It Works
+
+```
+┌─────────────────────────────────────────────────────┐
+│  GitHub Copilot Agent                               │
+│                                                     │
+│  1. Reads skills.md → discovers all available skills│
+│  2. Reads .github/copilot-instructions.md → rules  │
+│  3. Activates relevant skills per task context      │
+│  4. Follows discipline workflows                    │
+│  5. Writes plans to tasks/todo.md                   │
+│  6. Logs lessons to tasks/lessons.md                │
+│  7. Delegates to subagents when needed              │
+│  8. Verifies before declaring done                  │
+└─────────────────────────────────────────────────────┘
+```
+
+### Skill Discovery
+
+Copilot discovers skills through a three-level system:
+
+1. **Metadata** (name + description in YAML frontmatter) — Always in context. Determines whether a skill triggers.
+2. **SKILL.md body** — Loaded when the skill activates. Contains the full instructions.
+3. **Bundled resources** (examples/, references/, scripts/) — Loaded on demand to save context window budget.
+
+### Session Workflow
+
+Every coding session follows this flow:
+
+```
+Session Start
+    ↓
+Review tasks/lessons.md (self-improvement skill)
+    ↓
+Plan the task → tasks/todo.md (plan-before-code skill)
+    ↓
+Execute with discipline (core skills active)
+    ↓
+Delegate complex sub-tasks (subagent-strategy skill)
+    ↓
+Verify before done → scripts/verify.sh (verify-before-done skill)
+    ↓
+Log lessons if corrections occurred (self-improvement skill)
+    ↓
+Session End
+```
+
+## Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| Agent doesn't follow skills | Ensure `skills.md` is at repo root, not in a subdirectory |
+| Skills don't trigger | Check that SKILL.md descriptions include relevant trigger phrases |
+| Scripts don't run | Make scripts executable: `chmod +x scripts/*.sh` |
+| Tasks directory missing | Run `bash scripts/init.sh` |
+| Agent asks too many questions | The `autonomous-bug-fix` skill should be active — check skills.md references it |
+
+## Next Steps
+
+- Read **[The Six Disciplines](The-Six-Disciplines)** to understand the core kata
+- Explore **[Practical Skills](Practical-Skills)** for task-specific guidance
+- Set up **[Scripts & Automation](Scripts-and-Automation)** for enforcement
+- Create **[Custom Skills](Creating-Custom-Skills)** for your team's workflows
