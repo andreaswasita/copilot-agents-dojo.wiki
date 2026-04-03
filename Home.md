@@ -8,6 +8,8 @@ Most teams using GitHub Copilot agents let them run wild — no discipline, no f
 
 > This is the **reference repository** for anyone setting up `skills.md`-based agent governance with GitHub Copilot. Fork it, copy what you need, train your agents.
 
+> **⚠️ This is NOT a Python package or library.** It's a drop-in framework of markdown files, shell scripts, and templates. You adopt it by **copying files into your repo** — no `pip install`, no `npm install`, no build step. Copilot agents auto-discover the skills from your repo's filesystem. An optional [CLI Skill Marketplace](CLI-Skill-Marketplace) is available inside `cli/` for interactive skill selection.
+
 ---
 
 ## Wiki Navigation

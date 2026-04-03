@@ -2,6 +2,10 @@
 
 Get the dojo running in your repository in 5 minutes.
 
+> **⚠️ Important:** This is NOT a Python package. There is no `pip install` or `setup.py` for the dojo itself. It's a **drop-in framework** — you adopt it by **copying markdown files, scripts, and templates into your repo**. Copilot agents auto-discover the skills from your filesystem. No build step. No dependencies.
+>
+> An optional [CLI Skill Marketplace](CLI-Skill-Marketplace) (inside `cli/`) provides an interactive installer if you prefer a guided experience.
+
 ---
 
 ## Prerequisites
@@ -9,8 +13,11 @@ Get the dojo running in your repository in 5 minutes.
 - A GitHub repository (any language, any framework)
 - GitHub Copilot enabled (agent mode recommended)
 - Bash shell for helper scripts (Git Bash on Windows works)
+- **No Python/Node/package manager required** — the dojo is pure markdown + shell scripts
 
 ## Installation
+
+The dojo is installed by **copying files** — not by running a package manager. Pick the option that fits your workflow.
 
 ### Option 1: Full Dojo (Recommended)
 
@@ -50,16 +57,18 @@ cp -r copilot-agents-dojo/skills/verify-before-done your-repo/skills/
 # Update skills.md to only reference the skills you copied
 ```
 
-### Option 3: CLI Skill Marketplace (Interactive)
+### Option 3: CLI Skill Marketplace (Interactive, Optional)
 
-Use the interactive marketplace to browse, select, and install only the skills you need:
+> **Note:** The CLI is an **optional helper tool** inside the `cli/` subdirectory. It's the only part of the dojo that uses `pip install`. The dojo itself has zero dependencies.
+
+If you want a guided experience instead of manual file copying, the CLI marketplace lets you browse, select, and install skills interactively:
 
 ```bash
-# Install the CLI
+# The CLI lives inside cli/ — this is the ONLY part that needs pip
 cd copilot-agents-dojo/cli
 pip install -e .
 
-# Launch the marketplace
+# Launch the interactive marketplace
 dojo
 
 # Or use the step-by-step wizard
@@ -75,6 +84,8 @@ The CLI lets you:
 - **Save profiles** as `.dojo-profile.yml` for team sharing
 
 See the full [CLI Skill Marketplace](CLI-Skill-Marketplace) guide for details.
+
+> **Don't want to install anything?** Use Option 1 or 2 above — just copy the files you need. The CLI is purely a convenience tool.
 
 ### Option 4: Fork and Customize
 

@@ -1,10 +1,14 @@
 # CLI Skill Marketplace
 
+> **⚠️ The CLI is an optional convenience tool.** The dojo itself is a drop-in framework of markdown files — no package manager needed. You can always install the dojo by [copying files manually](Getting-Started). The CLI just makes browsing and selecting skills easier.
+
 The Dojo CLI is an interactive marketplace for browsing, selecting, and installing skills into any project. Instead of manually copying folders and editing `copilot-instructions.md`, you pick what you need from a menu and the CLI handles the rest.
 
 ---
 
 ## Installation
+
+The CLI is the **only part** of the dojo that requires Python. The dojo framework itself has zero dependencies.
 
 ### Requirements
 
