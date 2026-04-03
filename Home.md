@@ -15,6 +15,7 @@ Most teams using GitHub Copilot agents let them run wild — no discipline, no f
 | Page | Description |
 |------|-------------|
 | **[Getting Started](Getting-Started)** | Install the dojo in your repo in 5 minutes |
+| **[CLI Skill Marketplace](CLI-Skill-Marketplace)** | Interactive CLI to browse, select, and install skills |
 | **[The Six Disciplines](The-Six-Disciplines)** | Core behavioral kata — plan, verify, delegate, learn, demand elegance, fix autonomously |
 | **[Practical Skills](Practical-Skills)** | Task-specific skills — code review, debugging, testing, PRs, refactoring, onboarding |
 | **[Subagent Strategy](Subagent-Strategy)** | Detailed guide to delegating work across subagents |

@@ -6,6 +6,7 @@
 
 ### Getting Started
 * [Installation & Setup](Getting-Started)
+* [CLI Skill Marketplace](CLI-Skill-Marketplace)
 * [Multi-Stack Examples](Multi-Stack-Examples)
 
 ### The Disciplines

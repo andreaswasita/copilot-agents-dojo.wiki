@@ -50,7 +50,33 @@ cp -r copilot-agents-dojo/skills/verify-before-done your-repo/skills/
 # Update skills.md to only reference the skills you copied
 ```
 
-### Option 3: Fork and Customize
+### Option 3: CLI Skill Marketplace (Interactive)
+
+Use the interactive marketplace to browse, select, and install only the skills you need:
+
+```bash
+# Install the CLI
+cd copilot-agents-dojo/cli
+pip install -e .
+
+# Launch the marketplace
+dojo
+
+# Or use the step-by-step wizard
+dojo select
+dojo install ~/your-repo
+```
+
+The CLI lets you:
+- **Browse** all 22 skills organized by category
+- **Select** skills, agents, and code standards via checkbox menus
+- **Use presets** (Full Dojo, Lean, TDD Focus, Code Review, Onboarding)
+- **Generate** a tailored `copilot-instructions.md` with only your selections
+- **Save profiles** as `.dojo-profile.yml` for team sharing
+
+See the full [CLI Skill Marketplace](CLI-Skill-Marketplace) guide for details.
+
+### Option 4: Fork and Customize
 
 ```bash
 # Fork on GitHub, then clone your fork
