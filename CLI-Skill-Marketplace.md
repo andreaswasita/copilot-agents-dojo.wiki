@@ -42,6 +42,8 @@ bash install.sh
 
 After installation, the `dojo` command is available system-wide.
 
+> **⚠️ `dojo` command not found after install?** This is the most common issue. `pip install` puts `dojo.exe` (or `dojo`) in Python's Scripts directory, which may not be on your system PATH. See [Troubleshooting: PATH setup](#path-setup) below.
+
 ---
 
 ## Quick Start
@@ -251,9 +253,58 @@ dojo install .
 
 ## Troubleshooting
 
+### PATH Setup
+
+The most common issue: `pip install -e .` installs `dojo` into Python's `Scripts/` directory, but that directory is often **not on your system PATH** — especially on Windows.
+
+**How to tell:** If you see this warning during install:
+```
+WARNING: The script dojo.exe is installed in '...' which is not on PATH.
+```
+
+**Quick workaround** — run without PATH:
+```bash
+# Works on all platforms, no PATH changes needed
+python -m dojo_cli skills
+python -m dojo_cli select
+python -m dojo_cli install ~/my-project
+```
+
+**Windows — fix PATH permanently (PowerShell):**
+```powershell
+# Find where pip installed it
+python -c "import sysconfig; print(sysconfig.get_path('scripts'))"
+
+# Add that path permanently (replace with your actual path)
+$scriptsPath = python -c "import sysconfig; print(sysconfig.get_path('scripts'))"
+[Environment]::SetEnvironmentVariable("PATH", "$([Environment]::GetEnvironmentVariable('PATH', 'User'));$scriptsPath", "User")
+
+# Restart your terminal, then:
+dojo help
+```
+
+**Windows — fix PATH for current session only (cmd):**
+```cmd
+for /f "tokens=*" %i in ('python -c "import sysconfig; print(sysconfig.get_path('scripts'))"') do set PATH=%PATH%;%i
+dojo help
+```
+
+**macOS / Linux — fix PATH:**
+```bash
+# Usually ~/.local/bin — add to your shell profile
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+# Or for zsh:
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+### Other Issues
+
 | Problem | Solution |
 |---------|----------|
-| `dojo` command not found | Ensure the scripts directory is on PATH, or run `python -m dojo_cli` instead |
+| `dojo` command not found | See [PATH Setup](#path-setup) above, or use `python -m dojo_cli` |
 | No skills found | Run from the dojo repo root, or set `DOJO_ROOT` environment variable |
 | Profile not loading | Check that `.dojo-profile.yml` exists in the target directory |
 | Permission error on install | Ensure you have write access to the target project directory |
