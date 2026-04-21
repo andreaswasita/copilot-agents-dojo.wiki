@@ -1,204 +1,237 @@
 # Roadmap & Gaps
 
-What's in the repo today, what's missing, and what's planned. This page is both a status tracker and a call for contributions.
+What's shipped, what's missing, and where the dojo is heading. This page is both a status tracker and an open call for contributions.
+
+> **Last refreshed:** 2026 Q2 — incorporates the kata/waza/kumite/dō reorg, the 5 specialized agents, the CLI Skill Marketplace, and a competitive review against peer projects (ATV-StarterKit, obra/superpowers, EveryInc/compound-engineering).
 
 ---
 
-## Current Status: ~90% Complete
+## Where We Are Today
 
-The repo ships with a solid framework:
+The dojo has grown well past "framework prototype." It now ships:
 
-- ✅ Six Core Disciplines with full SKILL.md files
-- ✅ Seven Practical Skills covering common workflows
-- ✅ Skill specification and template for creating new skills
-- ✅ Multi-stack code standards (TS, Python, Java, Go, .NET)
-- ✅ Helper scripts (init, verify, lesson-updater)
-- ✅ GitHub Actions enforcement workflow
-- ✅ Self-improvement loop with lesson tracking and metrics
-- ✅ Task management (todo.md + lessons.md)
-- ✅ LICENSE and CONTRIBUTING.md
-- ✅ Session-start lesson review in copilot-instructions.md
-- ✅ Over-engineering guard in the Demand Elegance skill
-- ✅ Zero hand-holding in the Autonomous Bug Fix skill
-- ✅ Core Principles section in skills.md
-- ✅ Subagent coordination with conflict resolution protocol
-- ✅ Rollback strategies for failed fixes
+- ✅ **22 skills** organized as a martial-arts progression
+  - 6 **Core Kata** — `plan-before-code`, `subagent-strategy`, `self-improvement`, `verify-before-done`, `demand-elegance`, `autonomous-bug-fix`
+  - 7 **Flow Waza** — `brainstorming`, `using-git-worktrees`, `executing-plans`, `requesting-code-review`, `receiving-code-review`, `finishing-a-development-branch`, `dispatching-parallel-agents`
+  - 6 **Practical Kumite** — `code-review`, `refactoring`, `test-writing`, `pr-workflow`, `debugging`, `codebase-onboarding`
+  - 3 **Meta Dō** — `skill-creator`, `writing-skills`, `using-superpowers`
+- ✅ **5 specialized agent personas** in `agents/` (architect, security-engineer, software-engineer, technical-program-manager, test-engineer)
+- ✅ **Mandatory 8-step pipeline:** `BRAINSTORM → WORKTREE → PLAN → EXECUTE → TEST → REVIEW → FINISH → LEARN`
+- ✅ **CLI Skill Marketplace** (`cli/`) — Python-based interactive picker, profiles, generator, scanner
+- ✅ **Helper scripts** — `init.sh`, `verify.sh`, `lesson-updater.sh`
+- ✅ **GitHub Action enforcement** — `dojo-enforce.yml` blocks PRs that skip the workflow
+- ✅ **Multi-stack code standards** — TS, Python, Java, Go, .NET in `copilot-instructions.md`
+- ✅ **Self-improvement loop** — lesson YAML, 3+ pattern detection, amendment proposals
+- ✅ **Skill spec + template** for community contributions
 
----
-
-## Active Gaps
-
-### 1. Cognee-Style Automated Observation
-
-**Status:** Partially implemented
-
-**What exists:**
-- Lesson-updater.sh scans for patterns at 3+ occurrences
-- Lessons use YAML tags for queryability
-- Metrics section in lessons.md
-
-**What's missing:**
-- **Automatic observation of agent runs** — Currently requires manual lesson logging after corrections. Ideally, agents would automatically scan output/errors after each run and append to lessons.
-- **Graph-based storage** — YAML in markdown works but doesn't support relationship queries. A graph structure (even YAML-based) would enable "show me all lessons related to the `plan-before-code` discipline."
-- **Pattern-based amendments with scoring** — Current detection is occurrence-count-based. More sophisticated pattern matching (semantic similarity across lessons, not just tag matching) would catch subtler patterns.
-
-**Proposed approach:**
-```yaml
-# lessons-graph.yaml
-nodes:
-  - id: lesson-001
-    type: lesson
-    error_type: security-gap
-    tags: [api, validation]
-    linked_discipline: plan-before-code
-    occurrences: 3
-    effectiveness: null
-
-  - id: rule-001
-    type: rule
-    source: lesson-001
-    text: "Validate API input at boundaries"
-    effectiveness: 0.85
-
-edges:
-  - from: lesson-001
-    to: rule-001
-    relationship: graduated-to
-```
-
-**Contribution opportunity:** Build a `scripts/lesson-graph.sh` that converts lessons.md to a queryable graph format.
+This puts us at roughly **feature-parity with the "Starter" preset** of larger meta-frameworks like ATV, with a tighter mental model and zero binary dependencies.
 
 ---
 
-### 2. Evaluation Metrics and Measurement
+## Strategic Themes for the Next Cycle
 
-**Status:** Framework exists, implementation is basic
+After reviewing the field (notably ATV-StarterKit, obra/superpowers, and EveryInc's Compound Engineering), four themes emerge as the highest-leverage investments. Gaps on this page are organized by theme, not just by file.
 
-**What exists:**
-- Metrics table in lessons.md (total lessons, patterns amended, recurring count)
-- Amendment success rate concept
+### Theme 1 — **Frictionless Adoption**
+Dropping files into a repo is fine for early adopters; mainstream adoption needs one command. The Python CLI is a start, but it's not what most teams reach for first.
 
-**What's missing:**
-- **Pre/post-fix error counts** — Quantitative proof that a rule reduced mistakes
-- **Mistake rate tracking over time** — Graph of error frequency per discipline per week
-- **A/B comparison** — Compare agent performance with vs. without specific skills enabled
-- **Automated metric reporting** — `scripts/metrics-report.sh` that generates a dashboard from lessons.md
+### Theme 2 — **Discoverability of Skills**
+ATV's `/ce-brainstorm`, `/gstack-review` slash commands win on UX because the user *sees* the skill. Our auto-activation is elegant but invisible — users don't know what's available unless they read `skills.md`.
 
-**Proposed metrics-report.sh:**
-```bash
-#!/usr/bin/env bash
-# Parse lessons.md and generate:
-# - Total lessons by error_type (bar chart data)
-# - Recurring patterns (3+) with trend
-# - Amendment success rate
-# - Time-to-resolution trends
-# Output: markdown report or JSON for visualization
-```
+### Theme 3 — **Closing the Verify Loop with the Browser**
+Our `verify-before-done` and `test-writing` skills stop at unit tests / CLI assertions. Real production verification needs a browser layer. ATV ships `agent-browser`; we ship nothing for that step.
 
-**Contribution opportunity:** Build the metrics-report script and define standard KPIs for agent performance.
+### Theme 4 — **Compounding Knowledge**
+The lesson loop works but is still mostly manual. To scale beyond a single repo, lessons need to flow between repos and across teams.
 
 ---
 
-### 3. Automated Amendment Proposals
+## Active Gaps & Planned Work
 
-**Status:** Basic pattern detection via lesson-updater.sh
+### 🚀 Theme 1 — Frictionless Adoption
 
-**What exists:**
-- Detects occurrences >= 3 and writes proposals
+#### 1.1 One-command installer (npm + binary)
+**Status:** Python CLI exists but requires `pip install`.
+**Goal:** `npx copilot-dojo init` works on a clean machine with zero pre-reqs (no Python, no Go).
+**Tasks:**
+- Publish `copilot-dojo` (or `agents-dojo`) on npm as a thin wrapper that downloads a platform-specific binary.
+- Compile the installer once (Go, Bun-compiled JS, or Rust — TBD) and ship via GitHub Releases.
+- Add `--guided` TUI for interactive stack/preset selection (mirrors ATV's UX).
+- Add `uninstall` with checksum-based preservation of user-modified files.
 
-**What's missing:**
-- **Automated rule drafting** — Currently just extracts the `rule` field. Could draft a fuller skill amendment with context.
-- **Proposed/rollback workflow** — Cognee proposes changes and can roll them back. Current flow is detect → propose → manual merge. Add auto-apply with rollback.
-- **Evaluation after apply** — After merging an amendment, track whether the pattern occurrence drops.
+#### 1.2 Stack auto-detection
+**Status:** None — user manually edits `copilot-instructions.md`.
+**Goal:** Detect `package.json`, `pyproject.toml`, `pom.xml`, `go.mod`, `*.csproj`, `Gemfile`, etc., and pre-select the right "Code Standards" block.
+**Tasks:**
+- Add `cli/dojo_cli/scanner.py` heuristics for each major stack (already partially there — extend it).
+- Generate a stack-specific `copilot-instructions.md` instead of the multi-stack mega-file.
 
-**Contribution opportunity:** Enhance lesson-updater.sh with rule drafting and add a `scripts/amendment-apply.sh` with rollback.
+#### 1.3 Preset tiers
+**Status:** All 22 skills install together; new users are overwhelmed.
+**Goal:** Three tiers analogous to ATV: **Starter** (6 kata only), **Pro** (kata + waza + kumite = 19), **Full** (everything + agents + future browser layer).
+**Tasks:**
+- Define tier metadata in `skills.md` frontmatter or a new `tiers.yml`.
+- Have the CLI install only the selected tier.
 
 ---
 
-### 4. Additional Reusable Scripts
+### 🔍 Theme 2 — Discoverability
 
-**Status:** Three core scripts exist
+#### 2.1 Slash-command surface for skills
+**Status:** Skills auto-activate via Copilot's discovery; users can't easily list/invoke them.
+**Goal:** Each skill exposes a slash command (`/dojo-plan`, `/dojo-review`, `/dojo-verify`, `/dojo-debug`, …) so users can invoke explicitly.
+**Tasks:**
+- Add a `slash:` field to SKILL.md frontmatter.
+- Generate a `.github/prompts/` folder of `.prompt.md` files (Copilot's native slash-command format) from skills.
+- Add `/dojo-help` that lists all available slash commands grouped by belt level.
 
-**What's missing:**
+#### 2.2 In-repo skill catalog page
+**Status:** `skills.md` is a flat index; no per-skill landing.
+**Goal:** Auto-generate a `docs/skills/` site (mkdocs or just markdown) from SKILL.md frontmatter, with examples, related skills, and "when not to use."
+
+#### 2.3 VS Code extension (stretch)
+**Goal:** A sidebar showing which skills are active in the current session, with one-click "load skill into context."
+
+---
+
+### 🌐 Theme 3 — Verify Loop with Browser & E2E
+
+#### 3.1 `browser-verify` skill (NEW)
+**Status:** Missing entirely.
+**Goal:** A Practical Kumite skill that wraps Playwright (or similar) to drive an actual browser as part of `verify-before-done`.
+**Tasks:**
+- Add `skills/browser-verify/SKILL.md` with snapshot-based interaction patterns (inspired by Vercel's `agent-browser`).
+- Bundle a `scripts/browser-check.sh` that boots a headless browser, runs a test scenario, captures a screenshot, and writes the result to `tasks/verify-report.md`.
+- Wire into `verify.sh` as an optional gate.
+
+#### 3.2 `e2e-test-writing` skill (NEW)
+**Goal:** Companion to `test-writing` for end-to-end / integration tests, with the same RED-GREEN-REFACTOR discipline but covering page objects, fixtures, network mocking.
+
+#### 3.3 `production-smoke-check` skill (NEW)
+**Goal:** Post-deploy verification — hit the deployed URL, assert key paths return 2xx, capture timing, log to lessons.
+
+---
+
+### 🧠 Theme 4 — Compounding Knowledge
+
+#### 4.1 Cognee-style automated observation
+**Status:** Manual lesson logging.
+**Goal:** Agents auto-scan their own output/errors after each turn and append candidate lessons.
+**Tasks:**
+- New skill `skills/lesson-harvesting/SKILL.md` instructing the agent to append a lesson whenever a correction occurs.
+- `scripts/lesson-graph.sh` to convert `lessons.md` into a queryable YAML graph (lessons → rules → disciplines).
+- Optional sqlite backend for repos with 100+ lessons.
+
+#### 4.2 Cross-repo lesson sharing
+**Status:** Lessons stay in the repo where they were learned.
+**Goal:** Opt-in publishing of anonymized lessons to a central dojo-lessons registry that other repos can subscribe to.
+**Tasks:**
+- Define a portable lesson schema (subset of current YAML).
+- Build `dojo lessons publish` / `dojo lessons subscribe` CLI commands.
+- Privacy by default — strip file paths, repo names, snippets.
+
+#### 4.3 Effectiveness scoring
+**Status:** Amendments are proposed but never measured post-merge.
+**Goal:** Track pre/post-fix error counts per rule; auto-revise or remove rules that don't reduce occurrences.
+**Tasks:**
+- `scripts/metrics-report.sh` — generate per-rule effectiveness scores.
+- Add `effectiveness:` field to lessons graph.
+- A/B mode in the CLI: install a skill in repo-A, omit in repo-B, compare error rates.
+
+---
+
+## Smaller, Always-Open Gaps
+
+These are good first contributions and don't depend on the strategic themes above.
+
+### Additional reusable scripts
 
 | Script | Purpose | Priority |
 |--------|---------|----------|
-| `scripts/metrics-report.sh` | Generate improvement dashboards | High |
-| `scripts/skill-lint.sh` | Validate SKILL.md files against the spec | Medium |
+| `scripts/metrics-report.sh` | Lesson dashboards from `lessons.md` | High |
+| `scripts/skill-lint.sh` | Validate every `SKILL.md` against the spec | High |
 | `scripts/lesson-graph.sh` | Export lessons to queryable graph | Medium |
 | `scripts/amendment-apply.sh` | Auto-apply proposed amendments with rollback | Medium |
-| `scripts/context-budget.sh` | Estimate context window usage of active skills | Low |
+| `scripts/wiki-sync.sh` | Diff repo state vs wiki, fail CI if drift | **Medium (NEW)** |
+| `scripts/context-budget.sh` | Estimate context window cost of active skills | Low |
 | `scripts/skill-test.sh` | Automated skill effectiveness testing | Low |
 
-**Contribution opportunity:** Pick any script and implement it.
+### More agent personas
+
+Currently 5 (`architect`, `security-engineer`, `software-engineer`, `technical-program-manager`, `test-engineer`).
+**Wanted:** `devops-engineer`, `sre`, `data-engineer`, `ml-engineer`, `frontend-engineer`, `accessibility-specialist`, `technical-writer`.
+
+### More language/stack examples
+
+Have: TS, Python, Java, Go, .NET.
+**Wanted:** Rust (cargo + clippy), Ruby (RSpec + RuboCop), Kotlin (Spring + Gradle), Swift (XCTest + SwiftUI), PHP (PHPUnit + Laravel), Elixir (ExUnit + Phoenix).
+
+### Production-grade GitHub Actions
+
+- Full test runner integration (run `npm test` / `pytest` / `go test`, not just file checks).
+- Skill linting on every PR.
+- Lesson-metrics PR comment bot (new patterns, amendments due).
+- Auto-labeling PRs by discipline (`needs-plan`, `needs-tests`, `needs-review`).
+- Wiki-drift check (Theme 2.2 dependency).
 
 ---
 
-### 5. More Language/Stack Examples
+## Recently Closed
 
-**Status:** TS, Python, Java, Go, .NET covered
-
-**What's missing:**
-- **Rust** — cargo test, clippy, Rust-specific patterns
-- **Ruby** — RSpec, RuboCop, Rails conventions
-- **Kotlin** — JUnit 5, Spring Boot with Kotlin idioms
-- **Swift** — XCTest, SwiftUI patterns
-- **PHP** — PHPUnit, Laravel conventions
-- **Elixir** — ExUnit, Phoenix patterns
-
-**Contribution opportunity:** Add your stack's fighting style to copilot-instructions.md and this wiki.
-
----
-
-### 6. Production-Grade GitHub Actions
-
-**Status:** Basic enforcement exists
-
-**What's planned:**
-- **Full test runner integration** — Run project tests in CI, not just check file existence
-- **Skill linting** — Validate all SKILL.md files match the spec on every PR
-- **Lesson metrics CI** — Post a comment on PRs with lesson metrics (new patterns, amendments due)
-- **Auto-labeling** — Label PRs based on disciplines involved (e.g., "needs-plan", "needs-tests")
+| Item | Closed in |
+|------|-----------|
+| Six Disciplines + Practical Skills baseline | v0.1 |
+| Multi-stack code standards | v0.2 |
+| Helper scripts + GitHub Action enforcement | v0.3 |
+| Reorg into kata/waza/kumite/dō (22 skills) | v0.4 |
+| 5 specialized agent personas | v0.4 |
+| 8-step BRAINSTORM→…→LEARN pipeline | v0.5 |
+| CLI Skill Marketplace (Python) | v0.5 |
+| Conflict-resolution protocol for parallel subagents | v0.5 |
 
 ---
 
-## Architectural Decisions
+## Architectural Decisions (Updated)
 
 ### Why YAML in Markdown (not a database)?
+**Still valid for Starter/Pro tiers.** Once we hit Theme 4.2 (cross-repo lesson sharing), a sqlite or graph backend becomes worth it for the **Full** tier. The starter experience stays markdown-only.
 
-**Decision:** Lessons are stored as YAML entries in `tasks/lessons.md`, not in a database.
+### Scripts vs CLI?
+**Both, now.** Bash scripts remain the zero-dependency baseline. The Python CLI in `cli/` is the on-ramp for users who want guided install / marketplace browsing. The planned Theme 1.1 binary installer adds a third option for users who don't want Python at all.
 
-**Rationale:**
-- Zero dependencies — works in any repo
-- Human-readable — anyone can review lessons
-- Git-trackable — full commit history of the agent's learning
-- Good enough for most teams — sophisticated graph queries are a future enhancement
-- Agents can read/write markdown natively
+### Why no browser automation today?
+Historical: keep the dojo dependency-free. Strategic: the verify loop is incomplete without it. Theme 3 closes this — but as an **opt-in skill**, never a baseline requirement.
 
-**When to upgrade:** If you have 100+ lessons and need cross-session querying, migrate to the graph structure (see Gap #1).
+---
 
-### Why Scripts, Not a CLI Tool?
+## Competitive Position
 
-**Decision:** Simple bash scripts, not an installable CLI package.
+| Capability | Dojo today | After this roadmap | Peers |
+|---|---|---|---|
+| Drop-in markdown skills | ✅ | ✅ | obra/superpowers, ATV |
+| Mandatory pipeline | ✅ 8-step | ✅ + slash commands | ATV (`/ce-*`) |
+| Self-improvement loop | ✅ markdown | ✅ + graph + cross-repo | ATV (`docs/solutions/`) |
+| One-command install | ⚠️ Python CLI | ✅ `npx` + binary | ATV (`npx atv-starterkit`) |
+| Stack auto-detection | ❌ | ✅ | ATV |
+| Preset tiers | ❌ | ✅ Starter/Pro/Full | ATV |
+| Slash-command surface | ❌ | ✅ | ATV |
+| Browser/E2E verification | ❌ | ✅ opt-in skill | ATV (`agent-browser`) |
+| CI enforcement | ✅ | ✅ + drift check | unique strength |
+| Specialized agents | ✅ 5 | ✅ 10+ | ATV (29) |
+| Zero-dependency baseline | ✅ | ✅ (preserved) | unique strength |
 
-**Rationale:**
-- Zero install friction — bash is everywhere
-- Easy to customize — edit the script for your needs
-- Transparent — no hidden behavior, read the 50-line script
-- Composable — pipe, chain, integrate into any CI system
-
-**When to upgrade:** If the dojo grows to 10+ scripts with shared logic, consider packaging as a CLI tool.
+The aim is **not** to become ATV. It's to keep our zero-dependency, hackable core *and* close the UX/verification gaps that currently push first-time users toward heavier alternatives.
 
 ---
 
 ## How to Contribute
 
-See **[Contributing](Contributing)** for guidelines. Focus areas:
+See **[Contributing](Contributing)**. The most-wanted help right now:
 
-1. **Scripts** — Any of the planned scripts above
-2. **Stack examples** — Add your language/framework
-3. **Skill refinements** — Real-world lessons from using the dojo
-4. **Automation** — GitHub Actions, linters, or tooling
-5. **Documentation** — Wiki improvements, tutorials, worked examples
+1. **Theme 1.1 — npm installer** (high impact, well-scoped).
+2. **`browser-verify` skill** (Theme 3.1) — anyone with Playwright experience.
+3. **Stack examples** for Rust / Ruby / Kotlin.
+4. **Slash-command generator** (Theme 2.1) — small, mechanical, big UX win.
+5. **`scripts/skill-lint.sh`** — guard against spec drift as more skills land.
 
-The goal: make this repo **the go-to reference** for every GitHub Copilot user setting up skills.md-based agent governance.
+The north-star: make this the **reference repo** every Copilot user copies from when they want disciplined agents — without forcing them to adopt a 7 MB binary, 4 upstream projects, and a Bun runtime to get started.
