@@ -19,6 +19,7 @@
 * [Creating Custom Skills](Creating-Custom-Skills)
 
 ### Deep Dives
+* **[Self-Improving Curator](Self-Improving-Curator)** ✨ v1.1
 * [Subagent Strategy](Subagent-Strategy)
 * [Self-Improvement Loop](Self-Improvement-Loop)
 

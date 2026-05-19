@@ -29,15 +29,19 @@ git clone https://github.com/andreaswasita/copilot-agents-dojo.git
 
 # Copy into your project
 cp -r copilot-agents-dojo/skills/ your-repo/skills/
+cp -r copilot-agents-dojo/optional-skills/ your-repo/optional-skills/
+cp -r copilot-agents-dojo/agents/ your-repo/agents/
 cp copilot-agents-dojo/skills.md your-repo/skills.md
-cp copilot-agents-dojo/spec/ your-repo/spec/
-cp copilot-agents-dojo/template/ your-repo/template/
-cp copilot-agents-dojo/scripts/ your-repo/scripts/
+cp -r copilot-agents-dojo/spec/ your-repo/spec/
+cp -r copilot-agents-dojo/template/ your-repo/template/
+cp -r copilot-agents-dojo/scripts/ your-repo/scripts/
 cp -r copilot-agents-dojo/.github/ your-repo/.github/
 
-# Initialize task tracking
+# Initialize task tracking + curator manifest
 cd your-repo
 bash scripts/init.sh
+bash scripts/regen-skills-index.sh   # writes skills.md + .dojo/bundled-manifest.txt
+bash scripts/verify.sh spec          # sanity check
 ```
 
 ### Option 2: Cherry-Pick Skills
@@ -77,7 +81,7 @@ dojo install ~/your-repo
 ```
 
 The CLI lets you:
-- **Browse** all 22 skills organized by category
+- **Browse** all 26 skills organized by tier (core / practical / optional)
 - **Select** skills, agents, and code standards via checkbox menus
 - **Use presets** (Full Dojo, Lean, TDD Focus, Code Review, Onboarding)
 - **Generate** a tailored `copilot-instructions.md` with only your selections
@@ -110,17 +114,36 @@ Edit `.github/copilot-instructions.md` for your stack:
 
 See [Multi-Stack Examples](Multi-Stack-Examples) for detailed per-language guidance.
 
-### 2. Initialize Task Tracking
+### 2. Initialize Task Tracking + Curator Manifest
 
 ```bash
 bash scripts/init.sh
+bash scripts/regen-skills-index.sh
 ```
 
 This creates:
 - `tasks/todo.md` — Your battle plan for every task
 - `tasks/lessons.md` — The agent's memory / defeat log
+- `skills.md` — Regenerated skill index (single source of truth)
+- `.dojo/bundled-manifest.txt` — Provenance guard so the curator never auto-archives the bundled skills
 
-### 3. Run Your First Session
+### 3. (Optional) Wire the Idle Curator
+
+The v1.1 curator can self-maintain on a schedule. Pick one of these:
+
+```bash
+# Cron (Linux/macOS) — run daily at 4am
+echo "0 4 * * * cd $(pwd) && bash scripts/curator-tick.sh >> .dojo/curator.log 2>&1" | crontab -
+
+# Pre-commit hook — run whenever you commit
+echo "bash scripts/curator-tick.sh || true" >> .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+# Windows Task Scheduler — see Self-Improving Curator wiki page
+```
+
+The tick is gated: by default it only runs if the last curator run is > 168h ago AND no skill has been touched in the last 2h. Tune in `.dojo/curator.env`. Full guide: **[Self-Improving Curator](Self-Improving-Curator)**.
+
+### 4. Run Your First Session
 
 Open your repo in VS Code with Copilot agent mode. The agent will:
 
@@ -128,13 +151,13 @@ Open your repo in VS Code with Copilot agent mode. The agent will:
 2. Load `.github/copilot-instructions.md` for house rules
 3. Follow the Six Disciplines when working on tasks
 
-### 4. Verify Setup
+### 5. Verify Setup
 
 ```bash
-bash scripts/verify.sh
+bash scripts/verify.sh spec
 ```
 
-This confirms task files and scripts are in place.
+This confirms spec invariants, persona drift, path hygiene, and the curator manifest. Expected: `✅ N passed`.
 
 ## How It Works
 

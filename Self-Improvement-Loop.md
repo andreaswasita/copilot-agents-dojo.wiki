@@ -1,5 +1,7 @@
 # Self-Improvement Loop — Deep Dive
 
+> 💡 **v1.1 update.** The autonomic side of the loop — usage tracking, state machine, backups, idle trigger — is documented separately on the **[Self-Improving Curator](Self-Improving-Curator)** page. This page covers the human-readable side: how lessons get captured, promoted, and amended.
+
 The Self-Improvement Loop is the dojo's memory system. Without it, agents repeat the same mistakes forever. This page expands on the core discipline with cognee-inspired automation, metrics tracking, and the full observe → store → amend → evaluate → rollback cycle.
 
 ---

@@ -52,7 +52,7 @@ After installation, the `dojo` command is available system-wide.
 # Interactive marketplace — full menu
 dojo
 
-# Browse all 22 skills
+# Browse all 26 skills
 dojo skills
 
 # Browse all agents
@@ -132,7 +132,7 @@ Skip individual selection — start with a battle-tested preset and customize fr
 
 | Preset | Skills | Agents | Best for |
 |--------|--------|--------|----------|
-| 🏯 **Full Dojo** | All 22 skills | All 5 agents | Teams wanting the complete framework |
+| 🏯 **Full Dojo** | All 26 skills | All 5 agents | Teams wanting the complete framework |
 | ⚡ **Lean** | 7 core skills | Software Engineer | Solo devs, small tasks |
 | 🧪 **TDD Focus** | 5 testing skills | Software Engineer + Test Engineer | Test-driven development workflows |
 | 🔍 **Code Review** | 7 review skills | Software Engineer + Security Engineer | Quality-focused teams |
