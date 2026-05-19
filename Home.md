@@ -1,100 +1,65 @@
-# Copilot Agents Dojo 🥋
+# Copilot Agents Dojo 🏯
 
-**Your AI agents are untrained. Time to put them through the dojo.**
+**A discipline framework for your GitHub Copilot agents.**
 
-Most teams using GitHub Copilot agents let them run wild — no discipline, no form, no kata. Drop a prompt, hope for the best, clean up the wreckage. That's not engineering. That's sparring with a blindfold on.
+End-to-end framework to take AI agents from improvised assistants to disciplined, measurable, repeatable engineering partners. Drop `skills/` + `.github/copilot-instructions.md` into any repo — Copilot auto-discovers the index and enforces the workflow. Run `bash scripts/verify.sh` as the single gate in CI or pre-PR.
 
-**Copilot Agents Dojo** is a meta-framework of **modular skills**, helper scripts, and automation that turn reckless AI coding agents into disciplined black belts. Each skill is a self-contained folder with a `SKILL.md` file — portable, composable, and easy to extend to *any* repository, *any* language, *any* stack.
+> Spec **v1** · **26 skills** across three tiers · **5 personas** · single source of truth for skills, personas, and CLI commands · cache-aware self-improvement.
 
-> This is the **reference repository** for anyone setting up `skills.md`-based agent governance with GitHub Copilot. Fork it, copy what you need, train your agents.
+## Quick links
 
-> **⚠️ This is NOT a Python package or library.** It's a drop-in framework of markdown files, shell scripts, and templates. You adopt it by **copying files into your repo** — no `pip install`, no `npm install`, no build step. Copilot agents auto-discover the skills from your repo's filesystem. An optional [CLI Skill Marketplace](CLI-Skill-Marketplace) is available inside `cli/` for interactive skill selection.
+- [Getting Started](Getting-Started) — clone, copy `skills/`, run `verify.sh`
+- [Core Principles](Core-Principles) — the discipline philosophy
+- [The Six Disciplines](The-Six-Disciplines) — pipeline overview
+- [Skill Specification](Skill-Specification) — spec v1 format
+- [Creating Custom Skills](Creating-Custom-Skills) — author your own
+- [Practical Skills](Practical-Skills) — task-specific kumite
+- [Subagent Strategy](Subagent-Strategy) — delegation knobs (`.dojo/delegation.yaml`)
+- [Self-Improvement Loop](Self-Improvement-Loop) — lessons → amendments → cache safety
+- [Scripts and Automation](Scripts-and-Automation) — `verify.sh`, `curator.sh`, `board.sh`, …
+- [Multi-Stack Examples](Multi-Stack-Examples) — TS / Python / Java / Go / .NET
+- [CLI / Skill Marketplace](CLI-Skill-Marketplace) — `dojo` CLI + multi-instance profiles
+- [Roadmap and Gaps](Roadmap-and-Gaps) — what's planned
+- [Contributing](Contributing) — workflow for PRs
 
----
+## What's new in v1.0
 
-## Wiki Navigation
+See [`CHANGELOG.md`](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/CHANGELOG.md) for the full record. Highlights:
 
-| Page | Description |
-|------|-------------|
-| **[Getting Started](Getting-Started)** | Install the dojo in your repo in 5 minutes |
-| **[CLI Skill Marketplace](CLI-Skill-Marketplace)** | Interactive CLI to browse, select, and install skills |
-| **[The Six Disciplines](The-Six-Disciplines)** | Core behavioral kata — plan, verify, delegate, learn, demand elegance, fix autonomously |
-| **[Practical Skills](Practical-Skills)** | Task-specific skills — code review, debugging, testing, PRs, refactoring, onboarding |
-| **[Subagent Strategy](Subagent-Strategy)** | Detailed guide to delegating work across subagents |
-| **[Self-Improvement Loop](Self-Improvement-Loop)** | Cognee-inspired continuous learning — observe, store, amend, evaluate, rollback |
-| **[Scripts & Automation](Scripts-and-Automation)** | Helper scripts, GitHub Actions, and enforcement tooling |
-| **[Multi-Stack Examples](Multi-Stack-Examples)** | Code standards for TypeScript, Python, Java, Go, and .NET |
-| **[Skill Specification](Skill-Specification)** | The formal spec for creating portable skills |
-| **[Creating Custom Skills](Creating-Custom-Skills)** | How to build your own skills from scratch or from lessons |
-| **[Core Principles](Core-Principles)** | The non-negotiable foundations — simplicity, no laziness, zero hand-holding, continuous evolution |
-| **[Roadmap & Gaps](Roadmap-and-Gaps)** | What's planned, what's missing, how to contribute |
-| **[Contributing](Contributing)** | Guidelines for contributing to the dojo |
+- **Tier-based taxonomy** — every skill carries `tier: core | practical | optional`. `skills.md` is regenerated from the filesystem; no more hand-editing.
+- **Single gate** — `scripts/verify.sh` checks spec invariants, skill-index freshness, persona drift (vs. `agents/registry.yaml`), and `DOJO_ROOT` hygiene across all scripts.
+- **Durable work board** — `tasks/board/` + `scripts/board.sh` for cross-turn work that should outlive a single session.
+- **Curator + telemetry** — `.dojo/skill-usage.json` + `scripts/curator.sh` for pin/archive/report over real usage data.
+- **Cache-aware updater** — `scripts/lesson-updater.sh` defers amendments to `.dojo/pending-amendments.md` by default so the prompt cache stays valid mid-session.
+- **Multi-instance profiles** — `dojo --profile <name>` swaps in `~/.dojo/profiles/<name>` as `DOJO_ROOT` for parallel project work.
+- **New core skill** — [`durable-work`](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/skills/durable-work/SKILL.md): pick the board over sub-agents for work that must survive context boundaries.
+- **Retired** — `skill-creator` (folded into `writing-skills`, now in `optional-skills/`).
 
----
+Upgrading? Run [`bash scripts/migrate-v1.sh`](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/scripts/migrate-v1.sh).
 
-## Repo Structure at a Glance
+## The Mandatory Workflow
 
 ```
-your-repo/
-├── skills.md                          # Skills index (auto-discovered by Copilot)
-├── skills/
-│   ├── plan-before-code/SKILL.md      # 🥋 Core Discipline
-│   ├── subagent-strategy/SKILL.md     # 🥋 Core Discipline
-│   ├── self-improvement/SKILL.md      # 🥋 Core Discipline
-│   ├── verify-before-done/SKILL.md    # 🥋 Core Discipline
-│   ├── demand-elegance/SKILL.md       # 🥋 Core Discipline
-│   ├── autonomous-bug-fix/SKILL.md    # 🥋 Core Discipline
-│   ├── code-review/SKILL.md           # Practical Skill
-│   ├── refactoring/SKILL.md           # Practical Skill
-│   ├── test-writing/SKILL.md          # Practical Skill
-│   ├── pr-workflow/SKILL.md           # Practical Skill
-│   ├── debugging/SKILL.md             # Practical Skill
-│   ├── codebase-onboarding/SKILL.md   # Practical Skill
-│   └── skill-creator/SKILL.md         # Meta Skill
-├── spec/copilot-skills-spec.md        # Skill format specification
-├── template/SKILL.md                  # Starter template
-├── .github/
-│   ├── copilot-instructions.md        # The Dojo Rules
-│   └── workflows/dojo-enforce.yml     # PR enforcement
-├── scripts/
-│   ├── init.sh                        # Dojo initialization
-│   ├── lesson-updater.sh              # Pattern scanner & amendment proposer
-│   └── verify.sh                      # Pre-PR verification
-└── tasks/
-    ├── todo.md                        # Battle plan
-    └── lessons.md                     # Defeat log, metrics & prevention rules
+BRAINSTORM → WORKTREE → PLAN → EXECUTE → TEST → REVIEW → FINISH → LEARN
 ```
 
----
+Each arrow is enforced by a skill in the *core* or *practical* tier. See [The Six Disciplines](The-Six-Disciplines).
 
-## Why Train Your Agents?
-
-| Untrained Agent | Trained Agent |
-|-----------------|---------------|
-| Rushes in without a plan | Plans multi-step work before touching code |
-| Never learns from losses | Captures lessons, tracks patterns, evolves skills |
-| Throws sloppy patches | Finds root causes with senior developer standards |
-| Declares victory without proof | Verifies with tests, logs, and diffs |
-| Floods the context window | Delegates to subagents, keeps context clean |
-
-Trained agents operate like **seasoned black belts** — plan the approach, execute with precision, verify the outcome, learn from every round.
-
----
-
-## Quick Start
+## The single gate
 
 ```bash
-# 1. Copy skills into your repo
-cp -r skills/ your-repo/skills/
-cp skills.md your-repo/skills.md
-
-# 2. Add copilot-instructions.md
-cp .github/copilot-instructions.md your-repo/.github/copilot-instructions.md
-
-# 3. Initialize task tracking
-bash scripts/init.sh
-
-# 4. Start coding with trained agents
+bash scripts/verify.sh           # spec (default)
+bash scripts/verify.sh all       # spec + plan + tests
+pwsh scripts/run-checks.ps1      # Windows parity wrapper
 ```
 
-See **[Getting Started](Getting-Started)** for the full walkthrough.
+Modes: `spec`, `plan`, `tests`, `all`. The `spec` mode runs:
+
+1. SKILL.md frontmatter + body invariants per [Skill Specification](Skill-Specification).
+2. `skills.md` matches the filesystem (run `scripts/regen-skills-index.sh` if it drifts).
+3. `agents/registry.yaml` matches `agents/*.md` briefs.
+4. All `scripts/*.{sh,ps1}` honor `DOJO_ROOT`.
+
+## Star, fork, train
+
+⭐ If you're done babysitting your agents — star the repo, fork the dojo, train your agents, earn your belt.
