@@ -2,6 +2,8 @@
 
 **[Home](Home)**
 
+**[🗺 Roadmap & Gaps](Roadmap-and-Gaps)** ← *current status + what's next*
+
 ---
 
 ### Getting Started
@@ -18,6 +20,14 @@
 * [Skill Specification](Skill-Specification)
 * [Creating Custom Skills](Creating-Custom-Skills)
 
+### Memory & Knowledge
+* **[Memory Vault 🧠](Memory-Vault)** ✨ v1.0
+* **[MCP Memory Server 🔌](MCP-Memory-Server)** ✨ v1.0
+* **[Time Machine 🕰](Time-Machine)** ✨ v1.0
+
+### Traceability
+* **[Red-Thread Traceability 🧵 (TOGAF)](Red-Thread-Traceability)** ✨ PR #8
+
 ### Deep Dives
 * **[Self-Improving Curator](Self-Improving-Curator)** ✨ v1.1
 * [Subagent Strategy](Subagent-Strategy)
@@ -27,5 +37,4 @@
 * [Scripts & Automation](Scripts-and-Automation)
 
 ### Project
-* [Roadmap & Gaps](Roadmap-and-Gaps)
 * [Contributing](Contributing)
