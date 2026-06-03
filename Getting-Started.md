@@ -17,9 +17,25 @@ Get the dojo running in your repository in 5 minutes.
 
 ## Installation
 
-The dojo is installed by **copying files** — not by running a package manager. Pick the option that fits your workflow.
+Pick the option that fits your workflow.
 
-### Option 1: Full Dojo (Recommended)
+### Option 0: `npx copilot-dojo init` (recommended)
+
+The fastest path. A zero-install bootstrap that picks a preset, fetches the matching skills + agents from this repo, and writes them into your project. Any file it would overwrite is first snapshotted under `.dojo/installer-backups/<utc-ts>/`, so re-runs are reversible.
+
+```bash
+# In the project you want to bootstrap
+npx copilot-dojo init                 # interactive
+npx copilot-dojo init --preset lean   # one-shot
+npx copilot-dojo init --preset tdd-focus --ref v1.1.0
+npx copilot-dojo init --dry-run       # show what would happen
+```
+
+Presets ship today: `lean` (8 skills + 1 agent — daily-driver minimum), `tdd-focus`, `code-review-focus`, `onboarding`, `requirements-first`, `full-dojo` (everything). Pin `--ref` to a tag for reproducible installs.
+
+> **Note:** Until the first npm release tag is cut, run via `npx github:andreaswasita/copilot-agents-dojo` to fetch straight from the repo. The publish workflow (`.github/workflows/release-copilot-dojo.yml`) cuts a release on every `copilot-dojo-v*.*.*` tag with sigstore provenance.
+
+### Option 1: Full Dojo (manual copy)
 
 Copy the entire framework into your repo:
 

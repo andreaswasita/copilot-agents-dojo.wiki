@@ -2,7 +2,7 @@
 
 What's shipped, what's missing, and where the dojo is heading. This page is both a status tracker and an open call for contributions.
 
-> **Last refreshed:** 2026-06-02 — incorporates v1.0 (Hardened Dojo), v1.1 (Self-Improving Curator), PR #3 (Obsidian compat + MCP memory server + Time Machine), and PR #8 (TOGAF red-thread traceability framework).
+> **Last refreshed:** 2026-06-03 — incorporates the v1.1+ wave (PRs #14–#29): spec hardened to 0 violations, full CI rewrite into split required jobs (now **11 required checks** on `main`), `npx copilot-dojo init` installer, `@dojo/mcp-memory` smoke suite, gate-aware curator promotion, pytest harness for the traceability gate, self-improvement skill rewritten around observable checks, and a tag-driven npm publish workflow with sigstore provenance.
 
 ---
 
@@ -27,7 +27,9 @@ The dojo is a working **v1.1** framework, not a prototype. Ground truth from the
 - ✅ **Cache-aware self-improvement** — `lesson-updater.sh` defers SKILL.md mutations to session boundaries by default
 - ✅ **Multi-instance profiles** under `~/.dojo/profiles/<name>/`
 - ✅ **Multi-stack code standards** — TS, Python, Java, Go, .NET in `copilot-instructions.md`
-- ✅ **GitHub Action enforcement** — `dojo-enforce.yml`
+- ✅ **GitHub Action enforcement** — `dojo-enforce.yml`, **11 required checks** on `main` (CodeQL, 3 × Analyze, Action SHA-pinning, Spec invariants, Red-Thread traceability, Traceability tests, Installer tests, MCP memory tests, Plan sanity) — no informational jobs remain
+- ✅ **`npx copilot-dojo init`** zero-install bootstrap (`control-plane/packages/installer/`) — 6 presets, dry-run, GitHub-ref pinning, reversible installs via `.dojo/installer-backups/<utc-ts>/`
+- ✅ **Tag-driven npm release workflow** — `.github/workflows/release-copilot-dojo.yml`; pushes to `copilot-dojo-v*.*.*` publish with sigstore provenance (`id-token: write` + `npm publish --provenance --access public`)
 
 ---
 
@@ -35,8 +37,8 @@ The dojo is a working **v1.1** framework, not a prototype. Ground truth from the
 
 Four themes remain the highest-leverage investments, partly carried over from the Q2 review (ATV-StarterKit, obra/superpowers, Compound Engineering) and partly emerging from v1.1.
 
-### Theme 1 — **Frictionless Adoption**
-Drop-in files work for early adopters; mainstream adoption needs one command. The Python CLI is a start but it isn't what most teams reach for first.
+### Theme 1 — **Frictionless Adoption** *(largely shipped)*
+`npx copilot-dojo init` landed in PR #22; preset tiers ship as `lean / tdd-focus / code-review-focus / onboarding / requirements-first / full-dojo`; the npm publish workflow landed in PR #29. **Remaining:** cut the first registry release (needs `NPM_TOKEN` secret or trusted-publishing setup), and add stack auto-detection so the right code-standards block is pre-selected.
 
 ### Theme 2 — **Discoverability of Skills**
 ATV's `/ce-brainstorm`, `/gstack-review` slash commands win on UX because the user *sees* the skill. Our auto-activation is elegant but invisible.
@@ -47,8 +49,8 @@ ATV's `/ce-brainstorm`, `/gstack-review` slash commands win on UX because the us
 ### Theme 4 — **Compounding Knowledge Across Repos**
 The Memory Vault + MCP server now make the loop *queryable* within a repo. Cross-repo lesson sharing is still missing.
 
-### Theme 5 — **Closing the Red-Thread Loop** *(new since PR #8)*
-The TOGAF traceability framework lands derivation skills + a gate, but the curator doesn't yet treat the traceability gate as a precondition for promoting a learned derivation skill. The blog ends on this loop — the code doesn't close it yet.
+### Theme 5 — **Closing the Red-Thread Loop** *(shipped — see "Recently Closed")*
+Gate-aware curator promotion landed in PR #19; pytest harness for `verify-traceability.sh` landed in PR #20; the 20 pre-existing spec violations were cleared in PR #16 and `Spec invariants` is now a required check. The loop the blog ends on is now closed in code.
 
 ---
 
@@ -56,14 +58,10 @@ The TOGAF traceability framework lands derivation skills + a gate, but the curat
 
 ### 🚀 Theme 1 — Frictionless Adoption
 
-#### 1.1 One-command installer (npm + binary)
-**Status:** Python CLI exists but requires `pip install`.
-**Goal:** `npx copilot-dojo init` works on a clean machine with zero pre-reqs.
-**Tasks:**
-- Publish `copilot-dojo` (or `agents-dojo`) on npm as a thin wrapper that downloads a platform-specific binary
-- Compile the installer once (Go, Bun-compiled JS, or Rust — TBD) and ship via GitHub Releases
-- Add `--guided` TUI for interactive stack/preset selection
-- Add `uninstall` with checksum-based preservation of user-modified files
+#### 1.1 One-command installer (npm) ✅ **shipped — PR #22 / PR #29**
+`npx copilot-dojo init` works today against the GitHub tarball; the publish workflow is wired and waiting on the first tag push. **Remaining work:**
+- Set repo secret `NPM_TOKEN` (or claim the package on npm and configure trusted publishing), then `git tag copilot-dojo-v0.1.0 && git push --tags` to cut the first release
+- Once on the registry, document `npx copilot-dojo init` (today: `npx github:andreaswasita/copilot-agents-dojo`)
 
 #### 1.2 Stack auto-detection
 **Status:** None — user manually edits `copilot-instructions.md`.
@@ -71,12 +69,10 @@ The TOGAF traceability framework lands derivation skills + a gate, but the curat
 **Tasks:**
 - Extend `cli/dojo_cli/scanner.py` heuristics per stack
 - Emit a stack-specific `copilot-instructions.md` instead of the multi-stack mega-file
+- Optionally surface the same detection in the new `copilot-dojo` installer
 
-#### 1.3 Preset tiers
-**Status:** All skills install together; new users overwhelmed.
-**Goal:** Three install tiers — **Starter** (Core Kata only), **Pro** (Core + Flow + Practical), **Full** (everything + agents + TOGAF red-thread).
-**Tasks:**
-- Tier metadata already in SKILL.md frontmatter — wire the CLI to filter by it on install
+#### 1.3 Preset tiers ✅ **shipped — PR #22**
+Installer ships 6 presets today (`lean`, `tdd-focus`, `code-review-focus`, `onboarding`, `requirements-first`, `full-dojo`). The `custom` interactive multi-select preset is a v2 follow-up.
 
 ---
 
@@ -147,23 +143,16 @@ Post-deploy verification — hit the deployed URL, assert key paths return 2xx, 
 
 ---
 
-### 🧵 Theme 5 — Closing the Red-Thread Loop *(new)*
+### 🧵 Theme 5 — Closing the Red-Thread Loop ✅ **shipped**
 
-#### 5.1 Gate-aware curator promotion
-**Status:** PR #8's "out of scope" item.
-**Goal:** A learned derivation skill (`derive-*-from-*`) is only promoted from candidate → active by the curator if it passes `verify-traceability.sh` against `requirements/sample/`.
-**Tasks:**
-- Extend `scripts/curator.sh transition` with a per-skill verifier hook
-- Add `verifier:` field to SKILL.md frontmatter (optional; defaults to nothing)
-- Wire `derive-nfr-from-driver` and `derive-security-from-risk` to point at the traceability gate
+#### 5.1 Gate-aware curator promotion ✅ **PR #19**
+`scripts/curator.sh transition` now runs the verifier hook declared in each skill's frontmatter before promoting candidate → active. `derive-nfr-from-driver` and `derive-security-from-risk` point at `scripts/verify-traceability.sh`.
 
-#### 5.2 Pytest smoke for `verify-traceability.sh`
-**Status:** PR #8's "out of scope" item.
-**Goal:** A pytest harness that runs the gate against fixture cascades (happy path, broken cycle, missing parent, unratified leaf, illegal cross-layer link) and asserts the right exit codes.
+#### 5.2 Pytest smoke for `verify-traceability.sh` ✅ **PR #20**
+Pytest harness covers happy path, broken cycle, missing parent, unratified leaf, and illegal cross-layer link fixtures. Promoted to a required CI check in PR #23 (now `Traceability tests`).
 
-#### 5.3 Fix the 3 pre-existing non-conforming skills
-**Status:** PR #8 flagged 20 spec-checker failures on `main` rooted in `requirements-elicitation`, `self-improvement`, `using-superpowers`. Out of scope for #8; still open.
-**Goal:** Bring `scripts/verify.sh` to fully green.
+#### 5.3 Fix the pre-existing non-conforming skills ✅ **PR #16**
+All 20 spec-checker failures + 5 warnings on `main` cleared. `Spec invariants` is now a required CI check (promoted in PR #17) and runs in strict `--check` mode where warnings are fatal.
 
 ---
 
@@ -196,9 +185,11 @@ Have: TS, Python, Java, Go, .NET.
 
 ### Repo hygiene
 
+- ✅ **Branch protection on `main`** — enforced with **11 required checks** (no direct commits, no merge without green CI). Every job in `dojo-enforce.yml` is required; no informational jobs remain.
+- ✅ **`Spec invariants` runs in `--check` mode** — warnings are fatal (PR #17).
+- ✅ **Action SHA-pinning enforced** — `verify.sh actions` blocks unpinned `uses:` lines; checked in CI on every PR.
 - **GitHub Discussions** are off — natural home for "should X be a skill?" Q&A
 - **CODEOWNERS** is missing — every PR currently has no auto-reviewer
-- **Branch protection on `main`** worth requiring PRs + the `dojo-enforce.yml` check
 - **Stale remote branch** — `feat/v1.1-self-improving-curator` merged via #5; safe to delete
 - **README skill badge** says `26` — actual is `29` (25 + 4 optional)
 
@@ -234,6 +225,19 @@ Have: TS, Python, Java, Go, .NET.
 | Self-improving curator — state machine, backups, audit trail, manifest, idle tick | v1.1 / PR #5 |
 | `skill-creator` retired and folded into `writing-skills` | v1.0 |
 | TOGAF red-thread traceability — schema, derivation skills, gate, RTM, 3 TOGAF personas | PR #8 |
+| CI rewrite into split, gradable jobs | PR #15 |
+| Clear 20 pre-existing spec violations + 5 warnings | PR #16 |
+| Promote `Spec invariants` to required check (with `--check` strict mode) | PR #17 |
+| Gate-aware curator promotion via verifier hook (Theme 5.1) | PR #19 |
+| Pytest harness for `verify-traceability.sh` (Theme 5.2) | PR #20 |
+| `npx copilot-dojo init` zero-install installer with 6 presets (Theme 1.1 / 1.3) | PR #22 |
+| Promote `Traceability tests` to required check | PR #23 |
+| Promote `Installer tests` to required check | PR #24 |
+| Rewrite self-improvement Verification section around observable checks | PR #25 |
+| Promote `Plan sanity` to required + Task Plan Policy (canonical-repo detection) | PR #26 |
+| `@dojo/mcp-memory` 26-test vitest smoke suite (hermetic) | PR #27 |
+| Promote `MCP memory tests` to required — every CI job now required | PR #28 |
+| Tag-driven npm publish workflow with sigstore provenance | PR #29 |
 
 ---
 
@@ -262,12 +266,12 @@ TOGAF is the most widely recognised enterprise-architecture cascade; mapping the
 | Self-improvement loop | ✅ vault + curator + MCP | ✅ + cross-repo | ATV (`docs/solutions/`) |
 | **Memory graph + Time Machine** | **✅ unique** | ✅ | — |
 | **TOGAF red-thread traceability** | **✅ unique** | ✅ + curator integration | — |
-| One-command install | ⚠️ Python CLI | ✅ `npx` + binary | ATV (`npx atv-starterkit`) |
+| One-command install | ✅ `npx copilot-dojo init` | ✅ + on npm registry | ATV (`npx atv-starterkit`) |
 | Stack auto-detection | ❌ | ✅ | ATV |
-| Preset tiers | ⚠️ metadata only | ✅ wired into CLI | ATV |
+| Preset tiers | ✅ 6 presets in installer | ✅ + `custom` interactive picker | ATV |
 | Slash-command surface | ❌ | ✅ | ATV |
 | Browser/E2E verification | ❌ | ✅ opt-in skill | ATV (`agent-browser`) |
-| CI enforcement | ✅ | ✅ + wiki-drift check | unique strength |
+| CI enforcement | ✅ 11 required checks | ✅ + wiki-drift check | unique strength |
 | Specialized agents | ✅ 8 | ✅ 10+ | ATV (29) |
 | Zero-dependency baseline | ✅ | ✅ (preserved) | unique strength |
 
@@ -277,13 +281,14 @@ The aim is **not** to become ATV. It is to keep our zero-dependency, hackable co
 
 ## How to Contribute
 
-See **[Contributing](Contributing)**. The most-wanted help right now:
+See **[Contributing](Contributing)**. **PR-first** is mandatory — direct commits to `main` are blocked by branch protection; every change must pass all 11 required checks. The most-wanted help right now:
 
-1. **Theme 1.1 — npm installer** (high impact, well-scoped)
-2. **Theme 5.1 — gate-aware curator promotion** (closes the red-thread loop the blog ends on)
-3. **`browser-verify` skill** (Theme 3.1) — anyone with Playwright experience
-4. **Fix the 3 pre-existing non-conforming skills** (Theme 5.3) — small, high-leverage
-5. **Slash-command generator** (Theme 2.1) — small, mechanical, big UX win
+1. **Cut the first npm release** (Theme 1.1 follow-up) — set `NPM_TOKEN` or claim the package via npm trusted publishing, then push `copilot-dojo-v0.1.0`
+2. **`browser-verify` skill** (Theme 3.1) — anyone with Playwright experience
+3. **Stack auto-detection** (Theme 1.2) — small, mechanical, high UX win
+4. **Slash-command generator** (Theme 2.1) — small, mechanical, big UX win
+5. **Cross-repo lesson sharing** (Theme 4.1) — the next big knowledge-graph step
 6. **Stack examples** for Rust / Ruby / Kotlin
+7. **Additional agent personas** — `devops-engineer`, `sre`, `data-engineer`, `ml-engineer`, `frontend-engineer`
 
 The north-star: make this the **reference repo** every Copilot user copies from when they want disciplined agents — without forcing them to adopt a 7 MB binary, 4 upstream projects, and a Bun runtime to get started.

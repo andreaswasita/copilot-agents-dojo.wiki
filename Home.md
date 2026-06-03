@@ -4,7 +4,7 @@
 
 End-to-end framework to take AI agents from improvised assistants to disciplined, measurable, repeatable engineering partners. Drop `skills/` + `optional-skills/` + `.github/copilot-instructions.md` into any repo — Copilot auto-discovers the index and enforces the workflow. Run `bash scripts/verify.sh` as the single gate in CI or pre-PR.
 
-> Spec **v1** · **26 skills** across three tiers · **5 personas** · **self-improving curator** (state machine + backups + idle tick) · single source of truth for skills, personas, CLI commands, and provenance manifest.
+> Spec **v1** · **29 skills** across three tiers (25 always-on + 4 optional) · **8 personas** · **self-improving curator** (state machine + backups + idle tick) · **`npx copilot-dojo init`** zero-install bootstrap · **MCP Memory Server** + **Time Machine** + **TOGAF red-thread traceability** · **11 required CI checks** on `main`.
 
 Sister project for AI **coworkers** (vs. AI **builders** here): [Copilot Cowork Dojo](https://github.com/andreaswasita/copilot-cowork-dojo).
 
@@ -14,8 +14,8 @@ Sister project for AI **coworkers** (vs. AI **builders** here): [Copilot Cowork 
 
 ### Setup
 
-- [Getting Started](Getting-Started) — copy `skills/`, run `init.sh` + `regen-skills-index.sh` + `verify.sh`
-- [CLI Skill Marketplace](CLI-Skill-Marketplace) — interactive installer (`dojo` CLI) + multi-instance profiles
+- **[Getting Started](Getting-Started)** — `npx copilot-dojo init` (zero-install) or copy `skills/` manually
+- [CLI Skill Marketplace](CLI-Skill-Marketplace) — interactive Python installer + multi-instance profiles
 - [Multi-Stack Examples](Multi-Stack-Examples) — TS / Python / Java / Go / .NET
 
 ### Disciplines & skills
