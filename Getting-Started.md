@@ -127,9 +127,9 @@ dojo install ~/your-repo
 ```
 
 The CLI lets you:
-- **Browse** all 26 skills organized by tier (core / practical / optional)
+- **Browse** all 29 skills organized by tier (core / practical / optional)
 - **Select** skills, agents, and code standards via checkbox menus
-- **Use presets** (Full Dojo, Lean, TDD Focus, Code Review, Onboarding)
+- **Use presets** (Full Dojo, Lean, TDD Focus, Code Review, Onboarding, Requirements First)
 - **Generate** a tailored `copilot-instructions.md` with only your selections
 - **Save profiles** as `.dojo-profile.yml` for team sharing
 
