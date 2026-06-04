@@ -9,9 +9,14 @@ Helper scripts and GitHub Actions that reduce token burn, enforce consistency, a
 | Script / Action | Purpose | When to Run |
 |----------------|---------|-------------|
 | [`scripts/init.sh`](#initsh) | Scaffolds `tasks/todo.md` and `tasks/lessons.md` | After cloning, project setup |
+| [`scripts/regen-skills-index.sh`](#regen-skills-indexsh) | Rebuilds `skills.md` + `.dojo/bundled-manifest.txt` from frontmatter | After adding/editing a skill |
 | [`scripts/lesson-updater.sh`](#lesson-updatersh) | Scans lessons for recurring patterns, proposes amendments | Periodically, when recurring patterns > 0 |
-| [`scripts/verify.sh`](#verifysh) | Pre-PR verification: tests, clean tree, plan check | Before every PR submission |
-| [`dojo-enforce.yml`](#github-action-dojo-enforcement) | GitHub Action: enforces plan + lessons on PRs | Automatically on every PR to main |
+| [`scripts/verify.sh`](#verifysh) | The single gate: spec, personas, paths, curator, plan, actions, traceability, tests | Before every PR submission |
+| [`scripts/curator.sh`](Self-Improving-Curator) | Skill lifecycle state machine (status/pin/archive/restore/rollback) | Periodically / via `curator-tick.sh` |
+| [`scripts/board.sh`](#boardsh) | Durable per-task markdown board for cross-turn work | Cross-session work |
+| [`scripts/gen-rtm.sh`](Red-Thread-Traceability) | Generates the Requirements Traceability Matrix | Traceability work |
+| [`run-checks.ps1`](#windows-parity) | Windows parity wrapper for `verify.sh` | On Windows |
+| [`dojo-enforce.yml`](#github-action-dojo-enforcement) | GitHub Action: 7 split, gradable enforcement jobs | Automatically on every PR to main |
 
 ---
 
@@ -116,57 +121,85 @@ bash scripts/lesson-updater.sh
 
 ## scripts/verify.sh
 
-**Purpose:** Pre-PR verification wrapper. Runs a series of checks before a PR is considered ready. This is the automation behind the [Verify Before Done](The-Six-Disciplines#4-verify-before-done) discipline.
+**Purpose:** The single verification gate. Runs the dojo's spec, structure, and test invariants in a hermetic environment that mirrors CI. This is the automation behind the [Verify Before Done](The-Six-Disciplines#4-verify-before-done) discipline.
 
 **Usage:**
 ```bash
-bash scripts/verify.sh
+bash scripts/verify.sh             # mode=all (default)
+bash scripts/verify.sh spec        # spec/frontmatter + persona + path + curator
+bash scripts/verify.sh plan        # tasks/todo.md sanity (canonical-scaffold aware)
+bash scripts/verify.sh tests       # the pytest suite
+bash scripts/verify.sh actions     # GitHub Actions SHA-pinning audit
+bash scripts/verify.sh traceability # red-thread lineage gate
+bash scripts/verify.sh --check     # CI mode: fail on any drift/warning
 ```
 
-**Checks performed:**
+**Modes:** `spec`, `plan`, `tests`, `actions`, `traceability`, `all`. Default is `all`.
 
-| Check | What It Does |
-|-------|-------------|
-| **Plan check** | Verifies `tasks/todo.md` exists and isn't the default template |
-| **Clean tree** | Checks for uncommitted changes (`git diff --quiet`) |
-| **Test runner** | Auto-detects and runs: npm test, pytest, Maven, Go tests |
-| **Lessons check** | Verifies `tasks/lessons.md` exists |
+**What `all` runs (in order):**
 
-**Auto-detection of test runners:**
+| Check group | What it does |
+|-------------|-------------|
+| **Spec invariants** | SKILL.md frontmatter + body section order per [Skill Specification](Skill-Specification) |
+| **Persona drift** | `agents/registry.yaml` matches the `agents/*.md` briefs |
+| **Path audit** | every `scripts/*.{sh,ps1}` honors `DOJO_ROOT` |
+| **Curator** | `.dojo/bundled-manifest.txt` is present and non-empty |
+| **Plan sanity** | `tasks/todo.md` is in the correct state for the repo mode (canonical scaffold here; real plan downstream) |
+| **Actions** | no unpinned `uses:` lines in workflows (supply-chain policy) |
+| **Traceability** | BR→FR/NFR→IR→TR→SR red-thread lineage is intact |
+| **Tests** | the pytest suite |
 
-The script automatically detects your project's test framework:
+**Hermetic environment:** the wrapper unsets `*_TOKEN` / `*_API_KEY`, forces `TZ=UTC` and `LC_ALL=C.UTF-8`, and gives each skill test a temp `DOJO_ROOT` — so local runs match CI. Direct `pytest` calls diverge from CI and have caused "works locally, fails in CI" incidents.
 
-| File Present | Test Runner | Command |
-|-------------|-------------|---------|
-| `package.json` with "test" script | npm | `npm test` |
-| `pyproject.toml` / `setup.py` / `pytest.ini` | pytest | `python -m pytest` |
-| `pom.xml` | Maven | `mvn test` |
-| `go.mod` | Go | `go test ./...` |
-
-**Output:**
+**Output (abridged):**
 ```
-🥋 Copilot Agents Dojo — Pre-PR Verification
+🥋 Copilot Agents Dojo — Verification (mode=all, root=/path/to/repo)
 
-[1/4] Checking tasks/todo.md for a plan...
-  ✅ Plan found in tasks/todo.md
-[2/4] Checking for uncommitted changes...
-  ✅ Working tree is clean
-[3/4] Running tests...
-   Detected: npm test
-  ✅ npm tests passed
-[4/4] Checking lessons.md exists...
-  ✅ tasks/lessons.md exists
+  ✅ spec invariants
+  ✅ persona registry in sync
+  ✅ DOJO_ROOT honored across scripts
+  ✅ bundled-manifest.txt present
+  ✅ tasks/todo.md (canonical scaffold)
+  ✅ actions SHA-pinned
+  ✅ red-thread traceability
+  ✅ tests passed
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Results: ✅ 4 passed, ❌ 0 failed, ⚠️  0 warnings
+  Results: ✅ N passed, ❌ 0 failed, ⚠️ 0 warnings
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🏯 All checks passed. Ready to submit.
+🏯 OK.
 ```
 
 **Exit codes:**
-- `0` — All checks passed (may include warnings)
-- `1` — One or more checks failed
+- `0` — All checks passed (may include warnings unless `--check`)
+- `1` — One or more checks failed (or any drift/warning under `--check`)
+
+<a name="windows-parity"></a>
+**Windows parity:** run `pwsh scripts/run-checks.ps1` instead — it applies the same hermetic env and check set on Windows.
+
+---
+
+<a name="regen-skills-indexsh"></a>
+## scripts/regen-skills-index.sh
+
+**Purpose:** Regenerates `skills.md` (the tier-grouped index) **and** `.dojo/bundled-manifest.txt` from each skill's frontmatter. `skills.md` is generated — never hand-edit it.
+
+```bash
+bash scripts/regen-skills-index.sh     # or: pwsh scripts/regen-skills-index.ps1
+```
+
+Run after adding, removing, or re-tiering a skill. `verify.sh` fails if `skills.md` drifts from the filesystem.
+
+---
+
+<a name="boardsh"></a>
+## scripts/board.sh
+
+**Purpose:** Manages the durable work board under `tasks/board/` — one markdown file per task that outlives a single agent session. Preferred over sub-agents for cross-turn work (see [durable-work] discipline).
+
+```bash
+bash scripts/board.sh            # list / manage durable task files
+```
 
 ---
 
@@ -176,52 +209,36 @@ The script automatically detects your project's test framework:
 
 **Triggers on:** Every pull request to `main`
 
-**What it enforces:**
+**What it enforces:** the workflow is split into separate, independently-gradable jobs (rewritten in #15, hardened through #28). Each maps to a `verify.sh` mode or a package test suite, so a red check points at exactly one failure class.
 
-| Check | Severity | Behavior |
-|-------|----------|----------|
-| `tasks/todo.md` exists | Error | Fails the PR check |
-| `tasks/todo.md` isn't the default template | Warning | Annotates the PR |
-| `tasks/todo.md` has completed items | Warning | Annotates the PR |
-| `tasks/lessons.md` exists | Warning | Annotates the PR |
-| Helper scripts exist | Info | Logs confirmation |
+| Job | What it runs |
+|-----|-------------|
+| **Action SHA-pinning** | `verify.sh actions` — fails on any unpinned `uses:` |
+| **Spec invariants** | `verify.sh spec --check` |
+| **Plan sanity** | `verify.sh plan` (canonical-scaffold mode) |
+| **Red-Thread traceability** | `verify.sh traceability` |
+| **Traceability tests** | pytest harness for `verify-traceability.sh` |
+| **Installer tests** | builds + tests the `cli` / installer workspace |
+| **MCP memory tests** | vitest suite for the MCP memory server |
 
-### How to Customize
+Plus CodeQL analysis (`Analyze (actions | javascript-typescript | python)` + `CodeQL`).
 
-Add stricter enforcement by editing `dojo-enforce.yml`:
+**Branch protection — 11 required checks on `main`:**
 
-**Require tests to pass:**
-```yaml
-- name: Run tests
-  run: |
-    if [ -f package.json ]; then
-      npm ci && npm test
-    elif [ -f pyproject.toml ]; then
-      pip install -e . && pytest
-    fi
+```
+Action SHA-pinning · Spec invariants · Plan sanity · Red-Thread traceability
+Traceability tests · Installer tests · MCP memory tests
+CodeQL · Analyze (actions) · Analyze (javascript-typescript) · Analyze (python)
 ```
 
-**Require lessons.md (not just warn):**
-```yaml
-- name: Verify tasks/lessons.md exists
-  run: |
-    if [ ! -f tasks/lessons.md ]; then
-      echo "::error::tasks/lessons.md not found."
-      exit 1
-    fi
-```
+A PR cannot merge until all 11 are green.
 
-**Block PRs without plan completion:**
-```yaml
-- name: Require completed plan items
-  run: |
-    if ! grep -q '\- \[x\]' tasks/todo.md; then
-      echo "::error::No completed items in tasks/todo.md. Track your progress."
-      exit 1
-    fi
-```
+### Supply-chain hardening
 
----
+Per [AGENTS.md](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/AGENTS.md) (adopted after the litellm / Shai-Hulud incidents):
+- GitHub Actions are pinned to a commit SHA + version comment; the `actions` check fails on bare tags.
+- PyPI/npm deps use `>=floor,<next_major` with committed lockfiles. Bare `>=X.Y.Z` is rejected at review.
+- Workflow jobs run with least-privilege `permissions:`.
 
 ## Adding Scripts to Your Workflow
 
@@ -232,8 +249,9 @@ The dojo's `copilot-instructions.md` references scripts in the Task Management s
 ```markdown
 ## Helper Scripts
 - **`scripts/init.sh`** — Scaffolds tasks on first clone
+- **`scripts/regen-skills-index.sh`** — Rebuilds `skills.md` + bundled manifest from frontmatter
 - **`scripts/lesson-updater.sh`** — Scans for recurring patterns, proposes amendments
-- **`scripts/verify.sh`** — Pre-PR verification: tests, clean tree, plan check
+- **`scripts/verify.sh`** — The single gate: spec, personas, paths, curator, plan, actions, traceability, tests
 
 Use these for all sessions to ensure consistency.
 ```
@@ -243,9 +261,9 @@ Use these for all sessions to ensure consistency.
 Agents can (and should) call scripts directly:
 
 ```
-Agent: "Running pre-PR verification..."
+Agent: "Running the verification gate..."
 > bash scripts/verify.sh
-"All 4 checks passed. Ready to submit."
+"🏯 OK — all checks passed. Ready to submit."
 ```
 
 ### In CI/CD Pipelines

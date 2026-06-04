@@ -4,7 +4,13 @@
 
 End-to-end framework to take AI agents from improvised assistants to disciplined, measurable, repeatable engineering partners. Drop `skills/` + `optional-skills/` + `.github/copilot-instructions.md` into any repo — Copilot auto-discovers the index and enforces the workflow. Run `bash scripts/verify.sh` as the single gate in CI or pre-PR.
 
-> Spec **v1** · **29 skills** across three tiers (25 always-on + 4 optional) · **8 personas** · **self-improving curator** (state machine + backups + idle tick) · **`npx copilot-dojo init`** zero-install bootstrap · **MCP Memory Server** + **Time Machine** + **TOGAF red-thread traceability** · **11 required CI checks** on `main`.
+> Spec **v1** · **29 skills** across three tiers (25 always-on + 4 optional) · **8 personas** · **self-improving curator** (state machine + backups + idle tick) · **one-command `curl … | bash` installer** (no clone, no Python) · **`npx copilot-dojo init`** zero-install bootstrap · **MCP Memory Server** + **Time Machine** + **TOGAF red-thread traceability** · **11 required CI checks** on `main`.
+
+```bash
+# Drop the whole framework into the current repo
+curl -fsSL https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.sh | bash
+# Windows: irm https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.ps1 | iex
+```
 
 Sister project for AI **coworkers** (vs. AI **builders** here): [Copilot Cowork Dojo](https://github.com/andreaswasita/copilot-cowork-dojo).
 
@@ -14,7 +20,7 @@ Sister project for AI **coworkers** (vs. AI **builders** here): [Copilot Cowork 
 
 ### Setup
 
-- **[Getting Started](Getting-Started)** — `npx copilot-dojo init` (zero-install) or copy `skills/` manually
+- **[Getting Started](Getting-Started)** — one-command `curl … | bash` installer, `npx copilot-dojo init`, or copy `skills/` manually
 - [CLI Skill Marketplace](CLI-Skill-Marketplace) — interactive Python installer + multi-instance profiles
 - [Multi-Stack Examples](Multi-Stack-Examples) — TS / Python / Java / Go / .NET
 
@@ -94,18 +100,22 @@ Each arrow is enforced by a skill in the *core* or *practical* tier. See [The Si
 ## The single gate
 
 ```bash
-bash scripts/verify.sh           # spec (default)
-bash scripts/verify.sh all       # spec + plan + tests
+bash scripts/verify.sh           # full gate (default = all)
+bash scripts/verify.sh all       # full gate (spec, plan, actions, traceability, tests)
 pwsh scripts/run-checks.ps1      # Windows parity wrapper
 ```
 
-Modes: `spec`, `plan`, `tests`, `all`. The `spec` mode runs:
+Modes: `spec`, `plan`, `tests`, `actions`, `traceability`, `all` (default). The default `all` mode runs:
 
 1. SKILL.md frontmatter + body invariants per [Skill Specification](Skill-Specification).
 2. `skills.md` matches the filesystem (run `scripts/regen-skills-index.sh` if it drifts).
 3. `agents/registry.yaml` matches `agents/*.md` briefs.
 4. All `scripts/*.{sh,ps1}` honor `DOJO_ROOT`.
-5. **v1.1:** `.dojo/bundled-manifest.txt` exists and is non-empty.
+5. `.dojo/bundled-manifest.txt` exists and is non-empty (curator guard).
+6. `tasks/todo.md` plan sanity (canonical-scaffold aware).
+7. GitHub Actions SHA-pinning audit.
+8. Red-thread BR→FR/NFR→IR→TR→SR traceability lineage.
+9. The pytest suite.
 
 ---
 

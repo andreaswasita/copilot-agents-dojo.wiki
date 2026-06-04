@@ -19,9 +19,39 @@ Get the dojo running in your repository in 5 minutes.
 
 Pick the option that fits your workflow.
 
-### Option 0: `npx copilot-dojo init` (recommended)
+### Option 0: One-command installer (recommended)
 
-The fastest path. A zero-install bootstrap that picks a preset, fetches the matching skills + agents from this repo, and writes them into your project. Any file it would overwrite is first snapshotted under `.dojo/installer-backups/<utc-ts>/`, so re-runs are reversible.
+The fastest path — drop the whole framework into the current repo with **no clone and no Python**. The root `install.sh` / `install.ps1` (added in PR #30) fetches a tarball/zip and merge-copies the dojo-owned trees (`skills/ optional-skills/ agents/ scripts/ spec/ template/ mcp/`, `skills.md`, and the committed `.dojo/` files).
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.ps1 | iex
+```
+
+The installer is **idempotent and provenance-aware.** A `.dojo/install-manifest.txt` records what it owns; genuine collisions (files not from a prior install) are backed up under `.dojo/backups/<UTC>/` before overwrite. Re-runs refresh the bundle while preserving `tasks/`, the seed-only `memory/` vault, user-authored skills, and an edited `.github/copilot-instructions.md` (a differing dojo version is written to `.github/copilot-instructions.dojo.md` to merge by hand). It finishes by running `scripts/verify.sh spec` as a health gate.
+
+Pin a release and pass options as needed:
+
+```bash
+# bash flags: --ref <branch|tag>  --dir <path>  --source <local-checkout>  --force  --no-verify
+curl -fsSL https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.sh | bash -s -- --ref v1.1
+```
+
+```powershell
+# PowerShell params: -Ref  -Dir  -Source  -Force  -NoVerify
+# When piping (irm | iex) set env vars instead: $env:DOJO_REF='v1.1'; irm .../install.ps1 | iex
+```
+
+> The PowerShell path locates Git-for-Windows bash to run the health gate and **warns** (rather than failing) if it is absent.
+
+### Option 0b: `npx copilot-dojo init`
+
+A zero-install Node bootstrap that picks a preset, fetches the matching skills + agents from this repo, and writes them into your project. Any file it would overwrite is first snapshotted under `.dojo/installer-backups/<utc-ts>/`, so re-runs are reversible.
 
 ```bash
 # In the project you want to bootstrap

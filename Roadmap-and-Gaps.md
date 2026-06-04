@@ -2,7 +2,7 @@
 
 What's shipped, what's missing, and where the dojo is heading. This page is both a status tracker and an open call for contributions.
 
-> **Last refreshed:** 2026-06-03 — incorporates the v1.1+ wave (PRs #14–#29): spec hardened to 0 violations, full CI rewrite into split required jobs (now **11 required checks** on `main`), `npx copilot-dojo init` installer, `@dojo/mcp-memory` smoke suite, gate-aware curator promotion, pytest harness for the traceability gate, self-improvement skill rewritten around observable checks, and a tag-driven npm publish workflow with sigstore provenance.
+> **Last refreshed:** 2026-06-05 — incorporates the v1.1+ wave (PRs #14–#30): spec hardened to 0 violations, full CI rewrite into split required jobs (now **11 required checks** on `main`), `npx copilot-dojo init` installer, the one-command `curl … | bash` / `irm … | iex` bootstrap installer (PR #30), `@dojo/mcp-memory` smoke suite, gate-aware curator promotion, pytest harness for the traceability gate, self-improvement skill rewritten around observable checks, and a tag-driven npm publish workflow with sigstore provenance.
 
 ---
 
@@ -58,8 +58,8 @@ Gate-aware curator promotion landed in PR #19; pytest harness for `verify-tracea
 
 ### 🚀 Theme 1 — Frictionless Adoption
 
-#### 1.1 One-command installer (npm) ✅ **shipped — PR #22 / PR #29**
-`npx copilot-dojo init` works today against the GitHub tarball; the publish workflow is wired and waiting on the first tag push. **Remaining work:**
+#### 1.1 One-command installer ✅ **shipped — PR #22 / PR #29 / PR #30**
+Two install paths now ship. **`curl … | bash` / `irm … | iex`** (root `install.sh` / `install.ps1`, PR #30): no clone, no Python — fetches a tarball/zip and merge-copies the dojo-owned trees, idempotent and provenance-aware via `.dojo/install-manifest.txt`, finishes with a `verify.sh spec` health gate. **`npx copilot-dojo init`** (PR #22) works against the GitHub tarball with 6 presets; the npm publish workflow (PR #29) is wired and waiting on the first tag push. **Remaining work:**
 - Set repo secret `NPM_TOKEN` (or claim the package on npm and configure trusted publishing), then `git tag copilot-dojo-v0.1.0 && git push --tags` to cut the first release
 - Once on the registry, document `npx copilot-dojo init` (today: `npx github:andreaswasita/copilot-agents-dojo`)
 
@@ -238,6 +238,7 @@ Have: TS, Python, Java, Go, .NET.
 | `@dojo/mcp-memory` 26-test vitest smoke suite (hermetic) | PR #27 |
 | Promote `MCP memory tests` to required — every CI job now required | PR #28 |
 | Tag-driven npm publish workflow with sigstore provenance | PR #29 |
+| One-command `curl … \| bash` / `irm … \| iex` bootstrap installer (`install.sh` / `install.ps1`) | PR #30 |
 
 ---
 
