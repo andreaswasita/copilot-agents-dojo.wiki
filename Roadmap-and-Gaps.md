@@ -2,6 +2,8 @@
 
 What's shipped, what's missing, and where the dojo is heading. This page is both a status tracker and an open call for contributions.
 
+> **Canonical roadmap:** the board-reviewed, prioritized Now/Next/Later plan lives in [`docs/ROADMAP.md`](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/docs/ROADMAP.md) in the repo. This wiki page is the narrative status tracker; `docs/ROADMAP.md` is the source of truth for sequencing and success metrics.
+
 > **Last refreshed:** 2026-06-05 — incorporates the v1.1+ wave (PRs #14–#30): spec hardened to 0 violations, full CI rewrite into split required jobs (now **11 required checks** on `main`), `npx copilot-dojo init` installer, the one-command `curl … | bash` / `irm … | iex` bootstrap installer (PR #30), `@dojo/mcp-memory` smoke suite, gate-aware curator promotion, pytest harness for the traceability gate, self-improvement skill rewritten around observable checks, and a tag-driven npm publish workflow with sigstore provenance.
 
 ---
@@ -18,7 +20,7 @@ The dojo is a working **v1.1** framework, not a prototype. Ground truth from the
   - 4 **Meta Dō (optional)** — `writing-skills`, `using-mcp`, `calling-mcp-tools-via-subprocess`, `building-mcp-servers`
 - ✅ **8 specialised agent personas** (was 5) — generalist `architect` + 3 TOGAF specialists (`business-architect`, `solution-architect`, `platform-architect`) + `security-engineer`, `software-engineer`, `technical-program-manager`, `test-engineer`. Single source of truth in `agents/registry.yaml`; `verify.sh` blocks drift.
 - ✅ **Mandatory 8-step pipeline** — `BRAINSTORM → WORKTREE → PLAN → EXECUTE → TEST → REVIEW → FINISH → LEARN`
-- ✅ **Single gate** — `scripts/verify.sh` with `spec / plan / tests / all` modes; Windows parity via `scripts/run-checks.ps1`
+- ✅ **Single gate** — `scripts/verify.sh` with `spec / plan / tests / actions / traceability / all` modes (default `all`); Windows parity via `scripts/run-checks.ps1`
 - ✅ **Single sources of truth** — `skills.md` ← `SKILL.md` frontmatter; `agents/registry.yaml` ← persona briefs; `cli/dojo_cli/registry.py` ← CLI commands; `.dojo/bundled-manifest.txt` ← curator provenance
 - ✅ **Self-improving curator (v1.1)** — `active → stale → archived` state machine, per-run audit trail, tar.gz backups with rollback (rollback itself is reversible), idle-gated trigger, three-layer provenance guard
 - ✅ **Memory Vault + MCP Memory Server + Time Machine** — see **[Memory Vault](Memory-Vault)**, **[MCP Memory Server](MCP-Memory-Server)**, **[Time Machine](Time-Machine)**
