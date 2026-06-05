@@ -2,6 +2,18 @@
 
 **A discipline framework for your GitHub Copilot agents.**
 
+<p align="center">
+
+![spec v1](https://img.shields.io/badge/spec-v1-1f6feb?style=flat-square)
+![29 skills](https://img.shields.io/badge/skills-29-1f6feb?style=flat-square)
+![tiers core / practical / optional](https://img.shields.io/badge/tiers-core%20%2F%20practical%20%2F%20optional-8b5cf6?style=flat-square)
+![8 personas](https://img.shields.io/badge/personas-8-14b8a6?style=flat-square)
+![curator self-improving](https://img.shields.io/badge/curator-self--improving-f59e0b?style=flat-square)
+![enforcement verify.sh](https://img.shields.io/badge/enforcement-verify.sh-3fb950?style=flat-square)
+![version 1.1](https://img.shields.io/badge/version-1.1-3fb950?style=flat-square)
+
+</p>
+
 End-to-end framework to take AI agents from improvised assistants to disciplined, measurable, repeatable engineering partners. Drop `skills/` + `optional-skills/` + `.github/copilot-instructions.md` into any repo — Copilot auto-discovers the index and enforces the workflow. Run `bash scripts/verify.sh` as the single gate in CI or pre-PR.
 
 > Spec **v1** · **29 skills** across three tiers (25 always-on + 4 optional) · **8 personas** · **self-improving curator** (state machine + backups + idle tick) · **one-command `curl … | bash` installer** (no clone, no Python) · **`npx copilot-dojo init`** zero-install bootstrap · **MCP Memory Server** + **Time Machine** + **TOGAF red-thread traceability** · **11 required CI checks** on `main`.
