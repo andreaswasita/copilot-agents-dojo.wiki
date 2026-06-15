@@ -264,21 +264,21 @@ TOGAF is the most widely recognised enterprise-architecture cascade; mapping the
 
 | Capability | Dojo today | After this roadmap | Peers |
 |---|---|---|---|
-| Drop-in markdown skills | ✅ | ✅ | obra/superpowers, ATV |
-| Mandatory pipeline | ✅ 8-step | ✅ + slash commands | ATV (`/ce-*`) |
-| Self-improvement loop | ✅ vault + curator + MCP | ✅ + cross-repo | ATV (`docs/solutions/`) |
+| Drop-in markdown skills | ✅ | ✅ | obra/superpowers |
+| Mandatory pipeline | ✅ 8-step | ✅ + slash commands |  |
+| Self-improvement loop | ✅ vault + curator + MCP | ✅ + cross-repo |  |
 | **Memory graph + Time Machine** | **✅ unique** | ✅ | — |
 | **TOGAF red-thread traceability** | **✅ unique** | ✅ + curator integration | — |
 | One-command install | ✅ `npx copilot-dojo init` | ✅ + on npm registry | ATV (`npx atv-starterkit`) |
-| Stack auto-detection | ❌ | ✅ | ATV |
-| Preset tiers | ✅ 6 presets in installer | ✅ + `custom` interactive picker | ATV |
-| Slash-command surface | ❌ | ✅ | ATV |
-| Browser/E2E verification | ❌ | ✅ opt-in skill | ATV (`agent-browser`) |
+| Stack auto-detection | ❌ | ✅ |  |
+| Preset tiers | ✅ 6 presets in installer | ✅ + `custom` interactive picker | |
+| Slash-command surface | ❌ | ✅ | |
+| Browser/E2E verification | ❌ | ✅ opt-in skill |  |
 | CI enforcement | ✅ 11 required checks | ✅ + wiki-drift check | unique strength |
-| Specialized agents | ✅ 8 | ✅ 10+ | ATV (29) |
+| Specialized agents | ✅ 8 | ✅ 10+ | |
 | Zero-dependency baseline | ✅ | ✅ (preserved) | unique strength |
 
-The aim is **not** to become ATV. It is to keep our zero-dependency, hackable core *and* close the UX/verification gaps that currently push first-time users toward heavier alternatives — while pulling further ahead on the two pieces nobody else ships (Memory + Red-Thread).
+The aim is to keep our zero-dependency, hackable core *and* close the UX/verification gaps that currently push first-time users toward heavier alternatives — while pulling further ahead on the two pieces nobody else ships (Memory + Red-Thread).
 
 ---
 
