@@ -1,6 +1,18 @@
 ## 🏯 Copilot Agents Dojo
 
-**[Home](Home)** · **[🗺 Roadmap & Gaps](Roadmap-and-Gaps)**
+**[Home](Home)** · **[🗺 Roadmap](Roadmap)** · **[Roadmap & Gaps](Roadmap-and-Gaps)**
+
+---
+
+### 🗺 Roadmap
+*Strategic Now / Next / Later — the board view. Canonical: [`docs/ROADMAP.md`](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/docs/ROADMAP.md).*
+* [Strategic Themes](Roadmap#strategic-themes) — T1–T5
+* 🟢 [Now](Roadmap#now) — registry release, green gate
+* 🟡 [Next](Roadmap#next) — slash commands, browser-verify
+* 🔵 [Later](Roadmap#later) — cross-repo lessons, E2E
+* [Sequencing & Dependencies](Roadmap#sequencing--dependencies)
+* [Success Metrics](Roadmap#success-metrics)
+* [Roadmap & Gaps 🔧](Roadmap-and-Gaps) — task-level gap tracker
 
 ---
 
