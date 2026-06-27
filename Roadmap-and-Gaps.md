@@ -241,6 +241,8 @@ Have: TS, Python, Java, Go, .NET.
 | Promote `MCP memory tests` to required — every CI job now required | PR #28 |
 | Tag-driven npm publish workflow with sigstore provenance | PR #29 |
 | One-command `curl … \| bash` / `irm … \| iex` bootstrap installer (`install.sh` / `install.ps1`) | PR #30 |
+| Traceability gate strict-mode green — `requirements/sample/` teaching-fixture exemption (N2) | PR #65 |
+| Skill smoke-tests restored in `verify.sh` — runs top-level `tests/` + python3 fallback (N3) | PR #66 |
 
 ---
 
