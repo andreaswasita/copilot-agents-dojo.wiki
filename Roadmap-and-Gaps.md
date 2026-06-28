@@ -61,7 +61,7 @@ Gate-aware curator promotion landed in PR #19; pytest harness for `verify-tracea
 ### 🚀 Theme 1 — Frictionless Adoption
 
 #### 1.1 One-command installer ✅ **shipped — PR #22 / PR #29 / PR #30**
-Two install paths now ship. **`curl … | bash` / `irm … | iex`** (root `install.sh` / `install.ps1`, PR #30): no clone, no Python — fetches a tarball/zip and merge-copies the dojo-owned trees, idempotent and provenance-aware via `.dojo/install-manifest.txt`, finishes with a `verify.sh spec` health gate. **`npx copilot-dojo init`** (PR #22) works against the GitHub tarball with 6 presets; the npm publish workflow (PR #29) is wired and waiting on the first tag push. **Remaining work:**
+Two install paths now ship. **`curl … | bash` / `irm … | iex`** (root `install.sh` / `install.ps1`, PR #30): no clone, no Python — fetches a tarball/zip and merge-copies the dojo-owned trees, idempotent and provenance-aware via `.dojo/install-manifest.txt`, finishes with a `verify.sh spec` health gate. **`npx copilot-dojo init`** (PR #22) now resolves from the **npm registry** — `copilot-dojo` 0.1.0 was published with sigstore provenance via the tag-driven workflow (PR #29 + tag `copilot-dojo-v0.1.0`, N1). **Remaining work:**
 - Set repo secret `NPM_TOKEN` (or claim the package on npm and configure trusted publishing), then `git tag copilot-dojo-v0.1.0 && git push --tags` to cut the first release
 - Once on the registry, document `npx copilot-dojo init` (today: `npx github:andreaswasita/copilot-agents-dojo`)
 
@@ -243,6 +243,7 @@ Have: TS, Python, Java, Go, .NET.
 | One-command `curl … \| bash` / `irm … \| iex` bootstrap installer (`install.sh` / `install.ps1`) | PR #30 |
 | Traceability gate strict-mode green — `requirements/sample/` teaching-fixture exemption (N2) | PR #65 |
 | Skill smoke-tests restored in `verify.sh` — runs top-level `tests/` + python3 fallback (N3) | PR #66 |
+| First npm registry release — `copilot-dojo` 0.1.0 with sigstore provenance (`npx copilot-dojo init`) (N1) | PR #67 + tag `copilot-dojo-v0.1.0` |
 
 ---
 
