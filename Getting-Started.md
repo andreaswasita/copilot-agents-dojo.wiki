@@ -39,12 +39,12 @@ Pin a release and pass options as needed:
 
 ```bash
 # bash flags: --ref <branch|tag>  --dir <path>  --source <local-checkout>  --force  --no-verify
-curl -fsSL https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.sh | bash -s -- --ref v1.1
+curl -fsSL https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.sh | bash -s -- --ref v1.3.0
 ```
 
 ```powershell
 # PowerShell params: -Ref  -Dir  -Source  -Force  -NoVerify
-# When piping (irm | iex) set env vars instead: $env:DOJO_REF='v1.1'; irm .../install.ps1 | iex
+# When piping (irm | iex) set env vars instead: $env:DOJO_REF='v1.3.0'; irm .../install.ps1 | iex
 ```
 
 > The PowerShell path locates Git-for-Windows bash to run the health gate and **warns** (rather than failing) if it is absent.
@@ -57,13 +57,13 @@ A zero-install Node bootstrap that picks a preset, fetches the matching skills +
 # In the project you want to bootstrap
 npx copilot-dojo init                 # interactive
 npx copilot-dojo init --preset lean   # one-shot
-npx copilot-dojo init --preset tdd-focus --ref v1.1.0
+npx copilot-dojo init --preset tdd-focus --ref v1.3.0
 npx copilot-dojo init --dry-run       # show what would happen
 ```
 
 Presets ship today: `lean` (8 skills + 1 agent — daily-driver minimum), `tdd-focus`, `code-review-focus`, `onboarding`, `requirements-first`, `full-dojo` (everything). Pin `--ref` to a tag for reproducible installs.
 
-> **Note:** Until the first npm release tag is cut, run via `npx github:andreaswasita/copilot-agents-dojo` to fetch straight from the repo. The publish workflow (`.github/workflows/release-copilot-dojo.yml`) cuts a release on every `copilot-dojo-v*.*.*` tag with sigstore provenance.
+> **Live on npm.** `copilot-dojo` is published to the **npm registry** (since v1.3.0 "Green-Belt Dojo") with sigstore provenance — `npx copilot-dojo init` runs straight from the registry, no `github:` ref required. Verify the artefact with `npm audit signatures`. The publish workflow (`.github/workflows/release-copilot-dojo.yml`) cuts a release on every `copilot-dojo-v*.*.*` tag. To pin or fetch from source instead, use `npx github:andreaswasita/copilot-agents-dojo`.
 
 ### Option 1: Full Dojo (manual copy)
 
@@ -127,7 +127,7 @@ dojo install ~/your-repo
 ```
 
 The CLI lets you:
-- **Browse** all 29 skills organized by tier (core / practical / optional)
+- **Browse** all 32 skills organized by tier (core / practical / optional)
 - **Select** skills, agents, and code standards via checkbox menus
 - **Use presets** (Full Dojo, Lean, TDD Focus, Code Review, Onboarding, Requirements First)
 - **Generate** a tailored `copilot-instructions.md` with only your selections

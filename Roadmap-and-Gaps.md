@@ -12,7 +12,7 @@ What's shipped, what's missing, and where the dojo is heading. This page is both
 
 The dojo is a working **v1.1** framework, not a prototype. Ground truth from the filesystem on `main`:
 
-- ✅ **29 skill folders** = **25 in `skills/`** (always discoverable) + **4 in `optional-skills/`** (installed explicitly)
+- ✅ **32 skill folders** = **28 in `skills/`** (always discoverable) + **4 in `optional-skills/`** (installed explicitly)
   - 8 **Core Kata** — `using-superpowers`, `plan-before-code`, `durable-work`, `subagent-strategy`, `self-improvement`, `verify-before-done`, `demand-elegance`, `autonomous-bug-fix`
   - 7 **Flow Waza** — `brainstorming`, `using-git-worktrees`, `executing-plans`, `requesting-code-review`, `receiving-code-review`, `finishing-a-development-branch`, `dispatching-parallel-agents`
   - 7 **Practical Kumite** — `code-review`, `refactoring`, `test-writing`, `pr-workflow`, `debugging`, `codebase-onboarding`, `requirements-elicitation`

@@ -5,21 +5,25 @@
 <p align="center">
 
 ![spec v1](https://img.shields.io/badge/spec-v1-1f6feb?style=flat-square)
-![29 skills](https://img.shields.io/badge/skills-29-1f6feb?style=flat-square)
+![32 skills](https://img.shields.io/badge/skills-32-1f6feb?style=flat-square)
 ![tiers core / practical / optional](https://img.shields.io/badge/tiers-core%20%2F%20practical%20%2F%20optional-8b5cf6?style=flat-square)
 ![8 personas](https://img.shields.io/badge/personas-8-14b8a6?style=flat-square)
 ![curator self-improving](https://img.shields.io/badge/curator-self--improving-f59e0b?style=flat-square)
 ![enforcement verify.sh](https://img.shields.io/badge/enforcement-verify.sh-3fb950?style=flat-square)
-![version 1.1](https://img.shields.io/badge/version-1.1-3fb950?style=flat-square)
+![version 1.3](https://img.shields.io/badge/version-1.3-3fb950?style=flat-square)
+![npm copilot-dojo](https://img.shields.io/badge/npm-copilot--dojo-cb3837?style=flat-square)
 
 </p>
 
 End-to-end framework to take AI agents from improvised assistants to disciplined, measurable, repeatable engineering partners. Drop `skills/` + `optional-skills/` + `.github/copilot-instructions.md` into any repo — Copilot auto-discovers the index and enforces the workflow. Run `bash scripts/verify.sh` as the single gate in CI or pre-PR.
 
-> Spec **v1** · **29 skills** across three tiers (25 always-on + 4 optional) · **8 personas** · **self-improving curator** (state machine + backups + idle tick) · **one-command `curl … | bash` installer** (no clone, no Python) · **`npx copilot-dojo init`** zero-install bootstrap · **MCP Memory Server** + **Time Machine** + **TOGAF red-thread traceability** · **11 required CI checks** on `main`.
+> Spec **v1** · **32 skills** across three tiers (28 always-on + 4 optional) · **8 personas** · **self-improving curator** (state machine + backups + idle tick) · **one-command `curl … | bash` installer** (no clone, no Python) · **`npx copilot-dojo init`** — now live on the **npm registry** with sigstore provenance · **MCP Memory Server** + **Time Machine** + **TOGAF red-thread traceability** · **11 required CI checks** on `main`, gate fully green end-to-end.
 
 ```bash
-# Drop the whole framework into the current repo
+# Zero-install bootstrap from the npm registry (signed, provenance-verifiable)
+npx copilot-dojo init
+
+# …or drop the whole framework into the current repo
 curl -fsSL https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.sh | bash
 # Windows: irm https://raw.githubusercontent.com/andreaswasita/copilot-agents-dojo/main/install.ps1 | iex
 ```
@@ -56,6 +60,39 @@ Sister project for AI **coworkers** (vs. AI **builders** here): [Copilot Cowork 
 - [Roadmap and Gaps](Roadmap-and-Gaps) — what's planned
 - [Contributing](Contributing) — workflow for PRs
 - [CHANGELOG](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/CHANGELOG.md) — full version history
+
+---
+
+## What's new in v1.3 — "Green-Belt Dojo"
+
+The first release published to the **npm registry**, with the verify gate fully green end-to-end. `npx copilot-dojo init` now runs straight from the registry — no `github:` tarball ref required — and the artefact carries [sigstore provenance](https://slsa.dev/) you can verify with `npm audit signatures`. Completes the roadmap **NOW** cycle (N1–N5).
+
+| Area | What shipped |
+|---|---|
+| **Registry release** | `copilot-dojo` 0.1.0 published to npm with sigstore provenance; tag-driven publish (`copilot-dojo-v*.*.*` → `release-copilot-dojo.yml`), asserting the tag suffix matches `package.json` before publishing. (**N1**) |
+| **Installer bin fix** | Dropped the `./` prefix from `bin.copilot-dojo` — npm@11 silently strips `./`-prefixed bin values from the published manifest, which would have left `npx copilot-dojo` unable to resolve its binary despite a valid tarball. (**N1**) |
+| **Gate fail-closed (N2/N3)** | Traceability strict-mode green again (teaching fixture exempted via `.teaching-fixture`); `verify.sh` now discovers and runs the top-level `tests/` suite (previously globbed only `skills/*/tests`, so the 107-test suite *false-skipped*). |
+| **Dependabot triage (N4)** | Adopted pytest `8.3.3 → 9.0.3`; full 107-test suite passes. |
+| **Doc & badge hygiene (N5)** | README, CLI-plugin metadata and badges reconciled to the generated `skills.md` (**32 skills = 28 core + 4 optional**); broken `--ref v1.1` install examples corrected. |
+
+The deep practitioner writeup of this release — npm `bin` sanitisation, SLSA/Sigstore provenance via OIDC, fail-closed gates, single-source-of-truth docs, and release automation — is on the author's blog: [**Bokken to Shinken**](https://wasita.net/blog/bokken-to-shinken/).
+
+```bash
+# Verify the published blade yourself
+npx copilot-dojo init           # runs from the npm registry
+npm audit signatures            # confirms registry signature + provenance
+```
+
+---
+
+## What's new in v1.2 — "Open-Door Dojo"
+
+Lowers the barrier to entry with a single front door to the workflow.
+
+- **One-command bootstrap installer** — `install.sh` (bash) + `install.ps1` (PowerShell): drop the entire framework into any repo with `curl … | bash` or `irm … | iex` — no clone, no Python, no `pip install`. Idempotent and provenance-aware via `.dojo/install-manifest.txt`; finishes by running `scripts/verify.sh spec` as a health gate.
+- **Copilot CLI plugin marketplace** — `plugin.json` + `.github/plugin/marketplace.json` turn the repo into a [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/use-copilot-agents/use-copilot-cli) plugin source: `copilot plugin marketplace add andreaswasita/copilot-agents-dojo` then `copilot plugin install dojo@copilot-agents-dojo`.
+
+See the full [CHANGELOG](https://github.com/andreaswasita/copilot-agents-dojo/blob/main/CHANGELOG.md) for details.
 
 ---
 

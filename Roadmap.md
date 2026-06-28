@@ -10,7 +10,7 @@ in the repo so the roadmap is navigable from the wiki sidebar.
 > and good-first-issues. This page is the prioritized narrative that links the two.
 
 > **Status:** Draft for board approval · **Owner:** CTO · **Horizon:** rolling 2-quarter
-> **Baseline:** `main` @ PR #30 (one-command installer) · **Version:** v1.1 · **Last synced:** 2026-06-05
+> **Baseline:** `main` @ v1.3.0 "Green-Belt Dojo" (NOW cycle N1–N5 shipped) · **Version:** v1.3 · **Last synced:** 2026-06-28
 
 ---
 
