@@ -244,6 +244,8 @@ Have: TS, Python, Java, Go, .NET.
 | Traceability gate strict-mode green — `requirements/sample/` teaching-fixture exemption (N2) | PR #65 |
 | Skill smoke-tests restored in `verify.sh` — runs top-level `tests/` + python3 fallback (N3) | PR #66 |
 | First npm registry release — `copilot-dojo` 0.1.0 with sigstore provenance (`npx copilot-dojo init`) (N1) | PR #67 + tag `copilot-dojo-v0.1.0` |
+| Dependabot triage — pytest pinned `8.3.3 → 9.0.3` (107 tests green, rationale in `tests/requirements-dev.txt`) (N4) | PR #21 + PR #70 |
+| Doc & badge hygiene — README/CLI metadata reconciled to generated `skills.md` (32 skills = 28 + 4), version badge 1.2, broken `--ref v1.1` → `v1.0.0` (N5) | PR #70 |
 
 ---
 

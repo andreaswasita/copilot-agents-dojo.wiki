@@ -28,14 +28,9 @@ in the repo so the roadmap is navigable from the wiki sidebar.
 
 ## Now
 
-**Current cycle — commit-ready, low risk.**
+**Cycle complete ✅** — all NOW initiatives (N1–N5) shipped. See [Roadmap & Gaps → Recently Closed](Roadmap-and-Gaps) for the history. Next cycle (X1–X5) is queued below.
 
-| Initiative | Theme | Deliverable | Depends on | Effort |
-|---|---|---|---|---|
-| **N4. Triage dependabot PR #21** | T5 | Decide pytest `8.3.3 → 9.0.3`; merge or pin with rationale | CI green | S |
-| **N5. Doc & badge hygiene** | T1 | README skill/persona badges match reality; fix stale cross-links; reference generated index instead of hardcoded counts | none | S |
-
-**Exit criteria:** ~~registry release live~~ ✅; ~~`verify.sh --check` fully green~~ ✅; dependabot triaged; docs accurate.
+**Exit criteria:** ~~registry release live~~ ✅; ~~`verify.sh --check` fully green~~ ✅; ~~dependabot triaged~~ ✅; ~~docs accurate~~ ✅.
 
 ---
 
@@ -76,8 +71,8 @@ in the repo so the roadmap is navigable from the wiki sidebar.
 NOW    N2 ✅┐
        N3 ✅┼─► verify.sh --check GREEN ✅ ──► (unblocks confident releases)
        N1 ✅┘            │
-       N4 ───────────────┘
-       N5 (parallel, no deps)
+       N4 ✅─────────────┘
+       N5 ✅(parallel, no deps)   ── NOW cycle complete ✅
 
 NEXT   X1 ─► X4 (catalog needs slash/frontmatter)
        X2 (parallel)
