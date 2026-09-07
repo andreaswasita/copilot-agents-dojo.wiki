@@ -47,6 +47,7 @@ Sister project for AI **coworkers** (vs. AI **builders** here): [Copilot Cowork 
 - [Skill Specification](Skill-Specification) — spec v1 format
 - [Creating Custom Skills](Creating-Custom-Skills) — author your own
 - [Practical Skills](Practical-Skills) — task-specific kumite
+- [Pstack-inspired patterns](Pstack-Inspired-Patterns) — architecture sketches, competitive design exploration, and real-artifact verdicts
 
 ### Deep dives
 

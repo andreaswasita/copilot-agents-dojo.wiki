@@ -8,6 +8,7 @@ Task-specific skills that teach the agent *how to do* particular kinds of work. 
 
 | Skill | Purpose | Trigger Contexts |
 |-------|---------|------------------|
+| [Architecture Sketching](#architecture-sketching) | Define data shapes, contracts, ownership, and redesign signals before implementation | Cross-boundary changes, new APIs/events/schemas, consequential design choices |
 | [Code Review](#code-review) | Structured review with severity-based feedback | PRs, diffs, audit, "does this look right?" |
 | [Refactoring](#refactoring) | Safe refactoring — behavior preservation, small steps | Technical debt, duplication, code smells |
 | [Test Writing](#test-writing) | Meaningful tests that catch bugs, not just exist | New features, bug fixes, coverage gaps |
@@ -15,6 +16,32 @@ Task-specific skills that teach the agent *how to do* particular kinds of work. 
 | [Debugging](#debugging) | Systematic debugging — evidence, hypotheses, divide-and-conquer | Complex bugs, intermittent failures, performance issues |
 | [Codebase Onboarding](#codebase-onboarding) | Rapidly understand unfamiliar codebases | New repos, "look at this project", before making changes |
 | [Skill Creator](#skill-creator) | Meta-skill for creating new dojo skills | "Make a skill for...", graduating lessons to skills |
+
+---
+
+## Architecture Sketching
+
+**Skill folder:** [`skills/architecture-sketching/`](https://github.com/andreaswasita/copilot-agents-dojo/tree/main/skills/architecture-sketching)
+
+Define the contract before filling in implementation. The skill produces a proportionate architecture sketch with:
+
+1. The success predicate, scope, and constraints
+2. Data shapes, states, identifiers, and errors
+3. Public signatures and module ownership
+4. Credible alternatives and the deciding tradeoff
+5. Static and real-artifact verification
+6. Observable signals that require redesign
+
+For consequential designs with weak precedent, use the competition mode in `subagent-strategy`: isolated candidates attempt the same task, a model-blind judge applies one rubric, and the lead selects a coherent base.
+
+This workflow adapts architecture-exploration ideas from Lauren Tan's MIT-licensed [pstack](https://github.com/cursor/plugins/tree/main/pstack). See [Pstack-inspired patterns](Pstack-Inspired-Patterns) for the adoption boundary and attribution.
+
+### Anti-Patterns
+
+- Starting with classes before naming the data they exchange
+- Calling a file list an architecture without showing ownership
+- Keeping a disproven design alive through casts and special cases
+- Averaging incompatible candidate designs
 
 ---
 

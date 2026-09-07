@@ -26,6 +26,7 @@
 *One pipeline, one gate. Skills are tiered & discoverable, personas specialize, a curator self-heals, a vault remembers.*
 * [The Six Disciplines](The-Six-Disciplines) — BRAINSTORM→…→LEARN
 * [Practical Skills](Practical-Skills) · [Skill Specification](Skill-Specification)
+* [Pstack-inspired patterns](Pstack-Inspired-Patterns)
 * [Self-Improving Curator](Self-Improving-Curator)
 * [Memory Vault 🧠](Memory-Vault) · [MCP Memory Server 🔌](MCP-Memory-Server)
 * [Red-Thread Traceability 🧵](Red-Thread-Traceability)
